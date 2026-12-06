@@ -80,6 +80,7 @@ let seen={};try{seen=JSON.parse(localStorage.getItem("svt_aides_vues")||"{}")}ca
 const save=()=>{try{localStorage.setItem("svt_aides_vues",JSON.stringify(seen))}catch(e){}};
 const esc=s=>s.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 let filtre=null;
+const START=(()=>{try{const v=new URLSearchParams(location.search).get("s");return /^s[1-4]$/.test(v||"")?v:"s2"}catch(e){return"s2"}})();
 const SEANCES=[
  {id:"s1",titre:"Séance 1 · Chromosomes, chromatine et formule chromosomique",sub:DATA.filter(e=>e.seance==="s1").length+" étapes · ouvre celle dont tu as besoin",dispo:true},
  {id:"s2",titre:"Séance 2 · La réplication de l'ADN",sub:DATA.filter(e=>e.seance==="s2").length+" étapes · ouvre celle dont tu as besoin",dispo:true},
@@ -107,7 +108,7 @@ function draw(){
     ?`<details class="chap ${c.id}" data-k="ch-${c.id}"><summary><span class="ico">${ICONS[c.id]}</span><span class="tt">${esc(c.titre)}<span class="sub">${esc(c.sub)}</span></span></summary><div class="in">${seancesHtml}</div></details>`
     :`<details class="chap off ${c.id}"><summary><span class="ico">${ICONS[c.id]}</span><span class="tt">${esc(c.titre)}<span class="sub">${esc(c.sub)}</span></span></summary></details>`).join("");
   document.querySelectorAll(".seance.off,.chap.off").forEach(d=>d.addEventListener("click",e=>{e.preventDefault()}));
-  document.querySelectorAll("details[data-k]").forEach(d=>{if(open.has(d.dataset.k)||(first&&(d.dataset.k==="se-s2"||d.dataset.k==="ch-c1")))d.open=true;});
+  document.querySelectorAll("details[data-k]").forEach(d=>{if(open.has(d.dataset.k)||(first&&(d.dataset.k==="se-"+START||d.dataset.k==="ch-c1")))d.open=true;});
   document.querySelectorAll("details.aide").forEach(d=>d.addEventListener("toggle",()=>{
     if(d.open&&!seen[d.dataset.id]){seen[d.dataset.id]=1;d.classList.add("vu");save();count();}}));
   count();
