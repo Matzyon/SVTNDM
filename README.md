@@ -1,0 +1,8 @@
+# SVTNDM
+
+Ressources numériques pour les élèves de Première spécialité SVT (Thème 1 · Génétique).
+
+- `index.html` : page des coups de pouce, regroupés par chapitre et par séance.
+- `meselson-stahl.html` : simulateur de l'expérience de Meselson et Stahl (séance 2).
+
+Pages statiques, aucune donnée collectée.

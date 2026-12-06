@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L'expérience de Meselson et Stahl · simulateur</title>
+<style>
+:root{--teal:#ACC9CD;--teal-d:#6F9498;--parch:#FFF8F0;--creme:#F5F0E8;--or:#C4A265;--terra:#C08060;--sauge:#7FA87F;--ink:#2C2822;--taupe:#8B7355;--red:#D64B3C;--blue:#2F6FD0;--line:#E3D9C8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--parch);color:var(--ink);font-family:"DM Sans","Segoe UI",Calibri,Arial,sans-serif;line-height:1.45}
+h1,h2,h3{font-family:Fraunces,Georgia,Cambria,serif;margin:0}
+header{background:var(--teal);padding:18px 28px}
+header h1{font-size:26px}
+header p{margin:4px 0 0;color:#3a4a4c;font-size:15px}
+main{max-width:1120px;margin:0 auto;padding:18px 20px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 18px}
+nav button{font:inherit;font-size:16px;padding:10px 16px;border:2px solid var(--teal);background:#fff;border-radius:999px;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:20px;margin-bottom:8px}
+.note{background:var(--creme);border-left:5px solid var(--teal-d);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:15.5px}
+.note.or{border-left-color:var(--or)}
+.note.ok{border-left-color:var(--sauge)}
+.note.ko{border-left-color:var(--terra)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:stretch}
+.step{background:var(--parch);border:2px solid var(--teal);border-radius:12px;padding:10px 12px;font-size:15px}
+.step b{display:block;font-family:Fraunces,Georgia,serif;font-size:16px;margin-bottom:4px}
+.step .n{display:inline-block;background:var(--ink);color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;font-size:13px;line-height:22px;margin-right:6px}
+@media(max-width:820px){.flow{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:18px;flex-wrap:wrap}
+.col{flex:1 1 320px;min-width:0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pill{font:inherit;font-size:16px;padding:8px 14px;border:2px solid var(--teal);background:#fff;border-radius:10px;cursor:pointer}
+.pill.on{background:var(--teal);font-weight:700}
+.pill.go{background:var(--or);border-color:var(--or);font-weight:700}
+label.chk{display:flex;gap:6px;align-items:center;font-size:15.5px;cursor:pointer}
+.gen{display:flex;align-items:center;gap:8px}
+.gen button{width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-size:20px;cursor:pointer}
+.gen button:disabled{opacity:.3;cursor:default}
+.gen strong{font-family:Fraunces,Georgia,serif;font-size:19px;min-width:150px;text-align:center}
+svg{max-width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+th,td{border:1.5px solid var(--line);padding:8px 10px;text-align:center}
+th{background:var(--teal)}
+td.ok{background:#E4F0E4;font-weight:700}
+td.ko{background:#F6E3DA;font-weight:700}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14.5px;color:var(--taupe);margin:6px 0 0}
+.sw{display:inline-block;width:26px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px}
+.small{font-size:14px;color:var(--taupe)}
+.cellb{font:inherit;font-size:15px;width:100%;padding:12px 8px;border:2px dashed var(--teal);border-radius:10px;background:#fff;cursor:pointer}
+.cellb.sel{border-style:solid;border-color:var(--ink)}
+.cellb.yes{background:#EAF1F7;border-color:var(--blue);font-weight:700}
+.cellb.no{background:#F3ECE4;border-color:var(--taupe);font-weight:700}
+.cellb.good{background:#E4F0E4;border-color:var(--sauge)}
+.cellb.bad{outline:4px solid var(--terra)}
+.steps{margin:0;padding-left:22px;font-size:15px}
+.steps li{padding:5px 8px;margin-bottom:4px;border-radius:8px;color:var(--taupe)}
+.steps li.on{background:var(--teal);color:var(--ink);font-weight:700}
+.steps li.done{color:var(--ink)}
+.bar{height:12px;background:#F1EBDD;border-radius:6px;overflow:hidden;min-width:200px;flex:1}
+.bar>i{display:block;height:100%;background:var(--teal-d)}
+.tubecap{text-align:center;font-weight:700;font-size:15px;margin-top:2px}
+</style>
+</head>
+<body>
+<header>
+  <h1>L'expérience de Meselson et Stahl (1958)</h1>
+  <p>Comment prouver que l'ADN se réplique de façon semi-conservative ? · Première spécialité SVT · Thème 1</p>
+</header>
+<main>
+<nav id="tabs">
+  <button data-t="proto" class="on">1 · Le protocole</button>
+  <button data-t="models">2 · Les trois modèles</button>
+  <button data-t="sim">3 · Prédire</button>
+  <button data-t="manip">4 · Manipuler</button>
+  <button data-t="bilan">5 · Conclure</button>
+</nav>
+
+<section id="t-proto">
+  <div class="card">
+    <h2>Marquer l'ADN ancien par sa densité</h2>
+    <div class="flow">
+      <div class="step"><b><span class="n">1</span>Culture sur 15N</b>Des bactéries <i>Escherichia coli</i> se divisent pendant de nombreuses générations sur un milieu à azote lourd (<sup>15</sup>N). Leur ADN est lourd.</div>
+      <div class="step"><b><span class="n">2</span>Transfert sur 14N</b>On les place sur un milieu à azote léger (<sup>14</sup>N). Tout ADN nouvellement synthétisé contient de l'azote léger. C'est la <b style="display:inline;font-size:inherit">génération 0</b>.</div>
+      <div class="step"><b><span class="n">3</span>Prélèvements</b>On prélève des bactéries à la génération 0, puis après 1 division (génération 1), puis après 2 divisions (génération 2).</div>
+      <div class="step"><b><span class="n">4</span>Centrifugation</b>On extrait l'ADN et on le centrifuge longtemps dans du chlorure de césium : chaque molécule se place à la hauteur correspondant à sa densité.</div>
+    </div>
+    <div class="note or">L'azote est un constituant des nucléotides. <sup>15</sup>N et <sup>14</sup>N sont deux isotopes : le <sup>15</sup>N est plus lourd. Plus une molécule d'ADN contient de <sup>15</sup>N, plus elle est dense, plus elle se place bas dans le tube.</div>
+  </div>
+  <div class="card">
+    <h2>D'où vient la densité ? De l'azote du milieu</h2>
+    <div style="max-width:900px"><svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1160 560'><rect fill='#FFFFFF'/><text x='20' y='32' font-family='Carlito, sans-serif' font-size='28' fill='#2C2822' text-anchor='start' font-weight='bold' font-style='normal'>De l'azote du milieu de culture à l'ADN lourd ou léger</text><text x='130' y='60' font-family='Carlito, sans-serif' font-size='21' fill='#8B7355' text-anchor='middle' font-weight='bold' font-style='normal'>Milieu de culture</text><text x='440' y='60' font-family='Carlito, sans-serif' font-size='21' fill='#8B7355' text-anchor='middle' font-weight='bold' font-style='normal'>Nucléotide fabriqué par la bactérie</text><text x='725' y='60' font-family='Carlito, sans-serif' font-size='21' fill='#8B7355' text-anchor='middle' font-weight='bold' font-style='normal'>ADN synthétisé</text><text x='20' y='85' font-family='Carlito, sans-serif' font-size='20' fill='#2C2822' text-anchor='start' font-weight='bold' font-style='italic'>Culture prolongée sur milieu 15N</text><polygon points='112,123 148,123 148,153 188,223 72,223 112,153' fill='#FBF7EF' stroke='#8B7355' stroke-width='3' stroke-linejoin='round'/><polygon points='103,177 157,177 186,221 74,221' fill='#E4EEF0'/><circle cx='92' cy='211' r='9' fill='#D64B3C'/><text x='92' y='215' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><circle cx='112' cy='189' r='9' fill='#D64B3C'/><text x='112' y='193' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><circle cx='152' cy='191' r='9' fill='#D64B3C'/><text x='152' y='195' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><circle cx='170' cy='211' r='9' fill='#D64B3C'/><text x='170' y='215' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><circle cx='122' cy='213' r='9' fill='#D64B3C'/><text x='122' y='217' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><circle cx='148' cy='213' r='9' fill='#D64B3C'/><text x='148' y='217' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><rect x='110' y='155' width='40' height='16' rx='8' fill='#F1ECE2' stroke='#2C2822' stroke-width='2'/><text x='130' y='247' font-family='Carlito, sans-serif' font-size='19' fill='#2C2822' text-anchor='middle' font-weight='bold' font-style='normal'>Milieu avec 15N</text><line x1='205' y1='185' x2='280.0' y2='185.0' stroke='#8B7355' stroke-width='2.5'/><polygon points='285,185 276.8959760788259,188.91468980700108 276.8959760788259,181.08531019299892' fill='#8B7355'/><text x='245' y='171' font-family='Carlito, sans-serif' font-size='16' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>incorporé</text><circle cx='360' cy='185' r='15' fill='#D9B45A'/><text x='360' y='190' font-family='Carlito, sans-serif' font-size='18' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>P</text><polygon points='400,169 422,179 414,201 386,201 378,179' fill='#C4A265'/><text x='400' y='190' font-family='Carlito, sans-serif' font-size='18' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>S</text><line x1='375' y1='185' x2='385' y2='185' stroke='#8B7355' stroke-width='3'/><line x1='422' y1='183' x2='438' y2='183' stroke='#8B7355' stroke-width='3'/><rect x='438' y='161' width='100' height='48' rx='8' fill='#6F9498'/><circle cx='470' cy='185' r='13' fill='#D64B3C'/><text x='470' y='189' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><circle cx='510' cy='185' r='13' fill='#D64B3C'/><text x='510' y='189' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>15N</text><text x='346' y='225' font-family='Carlito, sans-serif' font-size='16' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>phosphate</text><text x='416' y='243' font-family='Carlito, sans-serif' font-size='16' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>sucre</text><text x='488' y='227' font-family='Carlito, sans-serif' font-size='16' fill='#2C2822' text-anchor='middle' font-weight='bold' font-style='normal'>base azotée</text><line x1='560' y1='185' x2='620.0' y2='185.0' stroke='#8B7355' stroke-width='2.5'/><polygon points='625,185 616.8959760788259,188.91468980700108 616.8959760788259,181.08531019299892' fill='#8B7355'/><line x1='646' y1='174.0' x2='646' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='662' y1='174.0' x2='662' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='678' y1='174.0' x2='678' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='694' y1='174.0' x2='694' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='710' y1='174.0' x2='710' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='726' y1='174.0' x2='726' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='742' y1='174.0' x2='742' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='758' y1='174.0' x2='758' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='774' y1='174.0' x2='774' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='790' y1='174.0' x2='790' y2='196.0' stroke='#CFC6B4' stroke-width='2'/><line x1='644.5' y1='174.0' x2='805.5' y2='174.0' stroke='#D64B3C' stroke-width='9' stroke-linecap='round'/><line x1='644.5' y1='196.0' x2='805.5' y2='196.0' stroke='#D64B3C' stroke-width='9' stroke-linecap='round'/><text x='725' y='247' font-family='Carlito, sans-serif' font-size='18' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>2 brins contenant du 15N</text><text x='850' y='181' font-family='Carlito, sans-serif' font-size='24' fill='#2C2822' text-anchor='start' font-weight='bold' font-style='normal'>ADN lourd</text><text x='840' y='205' font-family='Carlito, sans-serif' font-size='20' fill='#8B7355' text-anchor='start' font-weight='normal' font-style='normal'>15N / 15N</text><text x='20' y='305' font-family='Carlito, sans-serif' font-size='20' fill='#2C2822' text-anchor='start' font-weight='bold' font-style='italic'>Après le transfert sur 14N, une réplication</text><polygon points='112,343 148,343 148,373 188,443 72,443 112,373' fill='#FBF7EF' stroke='#8B7355' stroke-width='3' stroke-linejoin='round'/><polygon points='103,397 157,397 186,441 74,441' fill='#E4EEF0'/><circle cx='92' cy='431' r='9' fill='#2F6FD0'/><text x='92' y='435' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><circle cx='112' cy='409' r='9' fill='#2F6FD0'/><text x='112' y='413' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><circle cx='152' cy='411' r='9' fill='#2F6FD0'/><text x='152' y='415' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><circle cx='170' cy='431' r='9' fill='#2F6FD0'/><text x='170' y='435' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><circle cx='122' cy='433' r='9' fill='#2F6FD0'/><text x='122' y='437' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><circle cx='148' cy='433' r='9' fill='#2F6FD0'/><text x='148' y='437' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><rect x='110' y='375' width='40' height='16' rx='8' fill='#F1ECE2' stroke='#2C2822' stroke-width='2'/><text x='130' y='467' font-family='Carlito, sans-serif' font-size='19' fill='#2C2822' text-anchor='middle' font-weight='bold' font-style='normal'>Milieu avec 14N</text><line x1='205' y1='405' x2='280.0' y2='405.0' stroke='#8B7355' stroke-width='2.5'/><polygon points='285,405 276.8959760788259,408.9146898070011 276.8959760788259,401.0853101929989' fill='#8B7355'/><text x='245' y='391' font-family='Carlito, sans-serif' font-size='16' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>incorporé</text><circle cx='360' cy='405' r='15' fill='#D9B45A'/><text x='360' y='410' font-family='Carlito, sans-serif' font-size='18' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>P</text><polygon points='400,389 422,399 414,421 386,421 378,399' fill='#C4A265'/><text x='400' y='410' font-family='Carlito, sans-serif' font-size='18' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>S</text><line x1='375' y1='405' x2='385' y2='405' stroke='#8B7355' stroke-width='3'/><line x1='422' y1='403' x2='438' y2='403' stroke='#8B7355' stroke-width='3'/><rect x='438' y='381' width='100' height='48' rx='8' fill='#6F9498'/><circle cx='470' cy='405' r='13' fill='#2F6FD0'/><text x='470' y='409' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><circle cx='510' cy='405' r='13' fill='#2F6FD0'/><text x='510' y='409' font-family='Carlito, sans-serif' font-size='10' fill='#fff' text-anchor='middle' font-weight='bold' font-style='normal'>14N</text><text x='346' y='445' font-family='Carlito, sans-serif' font-size='16' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>phosphate</text><text x='416' y='463' font-family='Carlito, sans-serif' font-size='16' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>sucre</text><text x='488' y='447' font-family='Carlito, sans-serif' font-size='16' fill='#2C2822' text-anchor='middle' font-weight='bold' font-style='normal'>base azotée</text><line x1='560' y1='405' x2='620.0' y2='405.0' stroke='#8B7355' stroke-width='2.5'/><polygon points='625,405 616.8959760788259,408.9146898070011 616.8959760788259,401.0853101929989' fill='#8B7355'/><line x1='646' y1='394.0' x2='646' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='662' y1='394.0' x2='662' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='678' y1='394.0' x2='678' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='694' y1='394.0' x2='694' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='710' y1='394.0' x2='710' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='726' y1='394.0' x2='726' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='742' y1='394.0' x2='742' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='758' y1='394.0' x2='758' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='774' y1='394.0' x2='774' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='790' y1='394.0' x2='790' y2='416.0' stroke='#CFC6B4' stroke-width='2'/><line x1='644.5' y1='394.0' x2='805.5' y2='394.0' stroke='#D64B3C' stroke-width='9' stroke-linecap='round'/><line x1='644.5' y1='416.0' x2='805.5' y2='416.0' stroke='#2F6FD0' stroke-width='9' stroke-linecap='round'/><text x='640' y='381' font-family='Carlito, sans-serif' font-size='18' fill='#D64B3C' text-anchor='start' font-weight='bold' font-style='normal'>brin ancien</text><text x='640' y='445' font-family='Carlito, sans-serif' font-size='18' fill='#2F6FD0' text-anchor='start' font-weight='bold' font-style='normal'>brin nouveau</text><text x='725' y='467' font-family='Carlito, sans-serif' font-size='18' fill='#8B7355' text-anchor='middle' font-weight='normal' font-style='normal'>1 brin ancien (15N) + 1 brin nouveau (14N)</text><text x='850' y='401' font-family='Carlito, sans-serif' font-size='24' fill='#2C2822' text-anchor='start' font-weight='bold' font-style='normal'>ADN intermédiaire</text><text x='840' y='425' font-family='Carlito, sans-serif' font-size='20' fill='#8B7355' text-anchor='start' font-weight='normal' font-style='normal'>15N / 14N</text><line x1='20' y1='290' x2='1140' y2='290' stroke='#E3D9C8' stroke-width='1.5'/><text x='20' y='545' font-family='Carlito, sans-serif' font-size='20' fill='#8B7355' text-anchor='start' font-weight='normal' font-style='italic'>L'azote (N) se trouve dans les bases azotées des nucléotides, pas dans le phosphate ni dans le sucre.</text></svg></div>
+    <div class="note">La bactérie fabrique ses nucléotides à partir de l'azote du milieu de culture : c'est pourquoi l'ADN synthétisé sur 15N est lourd, l'ADN nouvellement synthétisé sur 14N est plus léger, et une molécule à un brin ancien et un brin nouveau est intermédiaire.</div>
+  </div>
+  <div class="card">
+    <h2>Essaie la centrifugation</h2>
+    <div class="ctrl" id="demoCtrl">
+      <button class="pill on" data-s="heavy">ADN lourd (15N / 15N)</button>
+      <button class="pill" data-s="light">ADN léger (14N / 14N)</button>
+      <button class="pill" data-s="hybrid">ADN intermédiaire (15N / 14N)</button>
+      <button class="pill" data-s="mix">Mélange lourd + léger</button>
+      <button class="pill go" id="spin">Centrifuger</button>
+    </div>
+    <div class="row">
+      <div class="col" style="max-width:260px"><svg id="demoTube" viewBox="0 0 220 330" width="220"></svg></div>
+      <div class="col">
+        <div class="note" id="demoTxt">Choisis un échantillon, puis lance la centrifugation : les molécules se répartissent le long du tube selon leur densité.</div>
+        <div class="legend"><span><span class="sw" style="background:var(--red)"></span>brin contenant du 15N (lourd)</span><span><span class="sw" style="background:var(--blue)"></span>brin contenant du 14N (léger)</span></div>
+        <div class="note ok">Remarque : un mélange d'ADN lourd et d'ADN léger donne deux bandes séparées, jamais une bande intermédiaire. Seule une molécule qui contient à la fois du <sup>15</sup>N et du <sup>14</sup>N se place entre les deux.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="t-models" hidden>
+  <div class="card">
+    <h2>Trois modèles de copie, une seule molécule initiale</h2>
+    <p class="small" style="margin:0 0 8px">Brin rouge = ancien, contient du 15N. Brin bleu = nouveau, contient du 14N. Les molécules sont représentées après une réplication (génération 1).</p>
+    <div id="modelsSvg"></div>
+  </div>
+</section>
+
+<section id="t-sim" hidden>
+  <div class="card">
+    <h2>Que prévoit chaque modèle ?</h2>
+    <div class="ctrl">
+      <div id="mSel" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill" data-m="cons">Conservatif</button>
+        <button class="pill on" data-m="semi">Semi-conservatif</button>
+        <button class="pill" data-m="disp">Dispersif</button>
+      </div>
+      <div class="gen"><button id="gm">−</button><strong id="gl">Génération 1</strong><button id="gp">+</button></div>
+    </div>
+    <div class="row">
+      <div class="col" style="flex:2 1 420px"><div class="small" style="margin-bottom:4px">ADN de la population de bactéries</div><div id="pop"></div>
+        <div class="legend"><span><span class="sw" style="background:var(--red)"></span>brin ancien (15N)</span><span><span class="sw" style="background:var(--blue)"></span>brin nouveau (14N)</span></div></div>
+      <div class="col" style="flex:1 1 300px"><svg id="tubes" viewBox="0 0 400 330"></svg></div>
+    </div>
+    <div id="verdict"></div>
+  </div>
+</section>
+
+<section id="t-manip" hidden>
+  <div class="card">
+    <h2>Réalise l'expérience en direct</h2>
+    <div class="row">
+      <div class="col" style="flex:0 1 250px"><ol id="steps" class="steps"></ol>
+        <div class="small" style="margin-top:8px">Vitesse du temps : <span id="spd"></span></div></div>
+      <div class="col" style="flex:2 1 460px">
+        <div id="mCtrl" class="ctrl"></div>
+        <svg id="flask" viewBox="0 0 470 300"></svg>
+        <div id="mSeq" class="small" style="margin:2px 0 6px"></div>
+        <div id="mMsg"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Résultats de tes centrifugations</h2>
+    <svg id="mRes" viewBox="0 0 800 345"></svg>
+    <div id="mResTxt"></div>
+  </div>
+</section>
+
+<section id="t-bilan" hidden>
+  <div class="card">
+    <h2>Confronte chaque prédiction à l'expérience</h2>
+    <p class="small" style="margin:0 0 8px">Utilise les résultats de ta manipulation. Clique sur une case : les bandes prévues par le modèle et les bandes observées par Meselson et Stahl s'affichent côte à côte. Puis décide si le modèle est compatible avec ce résultat. Ta conclusion se construit au fil de tes choix.</p>
+    <div id="matrix"></div>
+  </div>
+  <div class="card" id="cmp" hidden>
+    <h2 id="cmpTitle"></h2>
+    <div class="row">
+      <div class="col" style="flex:1 1 300px"><svg id="cmpTubes" viewBox="0 0 400 330"></svg></div>
+      <div class="col" style="flex:1 1 300px"><div id="cmpTxt"></div>
+        <div class="ctrl" style="margin-top:12px"><button class="pill" id="yes">✅ Compatible</button><button class="pill" id="no">❌ Incompatible</button></div>
+        <p class="small">Compatible : les bandes prévues et les bandes observées sont les mêmes.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Ta conclusion</h2>
+    <div id="concl"><p class="small">Elle apparaîtra au fur et à mesure de tes choix.</p></div>
+    <div class="ctrl" style="margin-top:10px"><button class="pill go" id="verif">Vérifier ma combinaison</button><button class="pill" id="reset">Tout effacer</button></div>
+    <div id="verifOut"></div>
+  </div>
+  <div id="finalNotes" hidden>
+    <div class="note or"><b>Limite du modèle.</b> Meselson et Stahl ont travaillé sur une bactérie (<i>Escherichia coli</i>) : pas de noyau, une seule molécule d'ADN circulaire. Les molécules sont dessinées linéaires ici par commodité. Étendre la conclusion aux cellules eucaryotes (noyau, plusieurs molécules d'ADN linéaires (chromosomes une fois condensés)) est une généralisation qui demande d'autres résultats, par exemple ceux obtenus sur des chromosomes d'eucaryotes (Taylor, 1957).</div>
+    <div class="note">Un modèle compatible avec les résultats n'est pas démontré une fois pour toutes : c'est le seul qui résiste aux tests, les autres sont réfutés.</div>
+  </div>
+</section>
+</main>
+
+<script>
+const RED="#D64B3C",BLUE="#2F6FD0",INK="#2C2822",TAUPE="#8B7355",RUNG="#CFC6B4";
+const N=12; // segments par brin
+const $=s=>document.querySelector(s);
+
+/* ---------- modèles ---------- */
+const solid=c=>Array(N).fill(c);
+function bres(f,off){ // répartition régulière de rouge selon la fraction f
+  const a=[];let acc=0;
+  for(let i=0;i<N;i++){const k=Math.floor((i+1)*f+1e-9)-Math.floor(i*f+1e-9);a.push(k>0?'R':'B');}
+  return a.map((_,i)=>a[(i+off)%N]);
+}
+const frac=m=>([...m.top,...m.bot].filter(c=>c==='R').length)/(2*N);
+function stepPop(model,pop){
+  if(model==='cons') return pop.flatMap(m=>[m,{top:solid('B'),bot:solid('B')}]);
+  if(model==='semi') return pop.flatMap(m=>[{top:m.top,bot:solid('B')},{top:m.bot,bot:solid('B')}]);
+  return pop.flatMap(m=>{const f=frac(m)/2;const mk=()=>({top:bres(f,0),bot:bres(f,5)});return [mk(),mk()];});
+}
+function population(model,g){let p=[{top:solid('R'),bot:solid('R')}];for(let i=0;i<g;i++)p=stepPop(model,p);return p;}
+function bands(pop){
+  const map={};pop.forEach(m=>{const f=Math.round(frac(m)*1000)/1000;map[f]=(map[f]||0)+1;});
+  return Object.keys(map).map(k=>({f:+k,w:map[k]/pop.length})).sort((a,b)=>a.f-b.f);
+}
+const OBS={0:[{f:1,w:1}],1:[{f:.5,w:1}],2:[{f:0,w:.5},{f:.5,w:.5}]};
+const MN={cons:"Conservatif",semi:"Semi-conservatif",disp:"Dispersif"};
+function dname(f){
+  if(Math.abs(f-1)<.02)return"lourde";if(Math.abs(f-.5)<.02)return"intermédiaire";if(Math.abs(f)<.02)return"légère";
+  return f<.5?"entre intermédiaire et légère":"entre lourde et intermédiaire";
+}
+function same(a,b){return a.length===b.length&&a.every((x,i)=>Math.abs(x.f-b[i].f)<.02&&Math.abs(x.w-b[i].w)<.06);}
+function describe(bs){return bs.map(b=>"1 bande "+dname(b.f)+(bs.length>1?" ("+Math.round(b.w*100)+" %)":"")).join(" + ");}
+
+/* ---------- dessin ---------- */
+function molSVG(m,x,y,L=140){
+  const seg=L/N;let o="";
+  for(let k=0;k<N+1;k++)o+=`<line x1="${x+k*seg-0}" y1="${y-5}" x2="${x+k*seg}" y2="${y+5}" stroke="${RUNG}" stroke-width="1.5"/>`;
+  [[m.top,-7],[m.bot,7]].forEach(([s,dy])=>s.forEach((c,i)=>{
+    o+=`<rect x="${x+i*seg}" y="${y+dy-3.5}" width="${seg+.5}" height="7" fill="${c==='R'?RED:BLUE}" rx="${(i===0||i===N-1)?3.5:0}"/>`;}));
+  return o;
+}
+function popSVG(pop){
+  const cols=pop.length>4?4:pop.length;const rows=Math.ceil(pop.length/cols);
+  const cw=170,rh=40;const W=cols*cw+10,H=rows*rh+10;
+  let o=`<svg viewBox="0 0 ${W} ${H}" width="${Math.min(W,680)}">`;
+  pop.forEach((m,i)=>{o+=molSVG(m,10+(i%cols)*cw,20+Math.floor(i/cols)*rh);});
+  return o+"</svg>";
+}
+const TY=30,TH=270;
+const ypos=f=>TY+30+f*(TH-70);
+function tubeSVG(cx,bs,label,opt={}){
+  const w=64;let o=`<rect x="${cx-w/2}" y="${TY}" width="${w}" height="${TH}" rx="${w/2}" fill="#FBF7EF" stroke="${TAUPE}" stroke-width="2.5"/>`;
+  [0,.5,1].forEach(f=>o+=`<line x1="${cx-w/2+6}" y1="${ypos(f)}" x2="${cx+w/2-6}" y2="${ypos(f)}" stroke="#E3D9C8" stroke-width="1.5" stroke-dasharray="4 3"/>`);
+  bs.forEach(b=>{const h=8+10*b.w;o+=`<rect x="${cx-w/2+6}" y="${ypos(b.f)-h/2}" width="${w-12}" height="${h}" rx="3" fill="${INK}" opacity="${.25+.75*b.w}"/>`;
+    if(opt.pct&&bs.length>1)o+=`<text x="${cx+w/2+8}" y="${ypos(b.f)+5}" font-size="14" fill="${TAUPE}">${Math.round(b.w*100)} %</text>`;});
+  return o+`<text x="${cx}" y="${TY+TH+22}" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">${label}</text>`;
+}
+function scaleSVG(x){return [[0,"léger"],[.5,"intermédiaire"],[1,"lourd"]].map(([f,l])=>`<text x="${x}" y="${ypos(f)+5}" font-size="13.5" fill="${TAUPE}" text-anchor="end">${l}</text>`).join("");}
+
+/* ---------- onglets ---------- */
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["proto","models","sim","manip","bilan"].forEach(t=>$("#t-"+t).hidden=(t!==b.dataset.t));
+});
+
+/* ---------- 1 · démo de centrifugation ---------- */
+let demoS="heavy",anim=null;
+const DEMO={heavy:[{f:1,w:1}],light:[{f:0,w:1}],hybrid:[{f:.5,w:1}],mix:[{f:0,w:.5},{f:1,w:.5}]};
+const DEMOTXT={heavy:"ADN lourd : les deux brins contiennent du 15N. La bande se place en bas du tube.",
+ light:"ADN léger : les deux brins contiennent du 14N. La bande se place en haut du tube.",
+ hybrid:"ADN intermédiaire : un brin contient du 15N, l'autre du 14N. La bande se place à mi-hauteur.",
+ mix:"Mélange d'ADN lourd et d'ADN léger : deux bandes distinctes. Il n'apparaît pas de bande intermédiaire."};
+function drawDemo(t){ // t de 0 (départ) à 1 (équilibre)
+  const cx=150;let o=tubeSVG(cx,[],"").replace(/<text.*?<\/text>/,"");
+  DEMO[demoS].forEach((b,i)=>{const y0=TY+TH/2+(i-.5)*10,y1=ypos(b.f);const y=y0+(y1-y0)*t,h=8+10*b.w;
+    o+=`<rect x="${cx-26}" y="${y-h/2}" width="52" height="${h}" rx="3" fill="${INK}" opacity="${.25+.75*b.w}"/>`;});
+  o+=scaleSVG(100);
+  $("#demoTube").innerHTML=o;
+}
+function spin(){cancelAnimationFrame(anim);const t0=performance.now();
+  const f=now=>{const t=Math.min(1,(now-t0)/1800);drawDemo(1-Math.pow(1-t,3));if(t<1)anim=requestAnimationFrame(f);else $("#demoTxt").textContent=DEMOTXT[demoS];};
+  $("#demoTxt").textContent="Centrifugation en cours…";anim=requestAnimationFrame(f);}
+document.querySelectorAll("#demoCtrl [data-s]").forEach(b=>b.onclick=()=>{demoS=b.dataset.s;
+  document.querySelectorAll("#demoCtrl [data-s]").forEach(x=>x.classList.toggle("on",x===b));cancelAnimationFrame(anim);drawDemo(0);
+  $("#demoTxt").textContent="Échantillon choisi. Lance la centrifugation.";});
+$("#spin").onclick=spin;drawDemo(0);
+
+/* ---------- 2 · trois modèles ---------- */
+(function(){
+  const rows=[["cons","Modèle conservatif","La molécule initiale est conservée intacte ; une molécule entièrement nouvelle est synthétisée."],
+   ["semi","Modèle semi-conservatif","Chaque molécule fille contient un brin ancien et un brin nouveau."],
+   ["disp","Modèle dispersif","Chaque brin des molécules filles est un mélange de fragments anciens et de fragments nouveaux."]];
+  let o=`<div class="row">`;
+  rows.forEach(([m,t,d])=>{const p=population(m,1);
+    o+=`<div class="col" style="border:1.5px solid #E3D9C8;border-radius:12px;padding:10px 12px;background:#FFF8F0"><h3 style="font-size:17px">${t}</h3><p class="small" style="margin:4px 0 6px">${d}</p>
+    <svg viewBox="0 0 190 150" width="200"><text x="10" y="14" font-size="12" fill="${TAUPE}">Molécule initiale</text>${molSVG(population(m,0)[0],10,30)}
+    <text x="10" y="64" font-size="12" fill="${TAUPE}">Après une réplication</text>${p.map((mm,i)=>molSVG(mm,10,86+i*30)).join("")}</svg></div>`;});
+  $("#modelsSvg").innerHTML=o+"</div>";
+})();
+
+/* ---------- 3 · simulateur ---------- */
+let model="semi",gen=1;
+function renderSim(){
+  document.querySelectorAll("#mSel button").forEach(b=>b.classList.toggle("on",b.dataset.m===model));
+  $("#gl").textContent="Génération "+gen;$("#gm").disabled=gen===0;$("#gp").disabled=gen===3;
+  const pop=population(model,gen),pb=bands(pop);
+  $("#pop").innerHTML=popSVG(pop)+`<p class="small" style="margin:4px 0 0">${pop.length} molécule${pop.length>1?"s":""} d'ADN.</p>`;
+  $("#tubes").innerHTML=scaleSVG(100)+tubeSVG(230,pb,"Prédiction du modèle",{pct:true});
+  let v="";
+  if(gen===0)v=`<div class="note">À la génération 0, les trois modèles prévoient la même chose : une seule bande lourde. Elle ne permet pas de départager les modèles.</div>`;
+  else v=`<div class="note or"><b>${MN[model]} · génération ${gen}.</b> Le modèle prévoit : ${describe(pb)}.</div>`;
+  v+=`<div class="note">Note ta prédiction pour chaque modèle. Tu la confronteras à la vraie expérience après avoir réalisé la manipulation (onglet 4).</div>`;
+  $("#verdict").innerHTML=v;
+}
+document.querySelectorAll("#mSel button").forEach(b=>b.onclick=()=>{model=b.dataset.m;renderSim();});
+$("#gm").onclick=()=>{gen=Math.max(0,gen-1);renderSim();};
+$("#gp").onclick=()=>{gen=Math.min(3,gen+1);renderSim();};
+renderSim();
+
+/* ---------- 4 · manipuler ---------- */
+(function(){
+  const GEN_MS=30000,CG=15,MAXG=4,SPEEDS=[1,5,30];
+  const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(42);
+  const POS=[];while(POS.length<150){const y=152+rnd()*90,lx=95-(y-90)*65/160+9,rx=125+(y-90)*65/160-9;POS.push([lx+rnd()*(rx-lx),y,rnd()*180]);}
+  let S;
+  const init=()=>{S={phase:"choose",start:"15",speed:1,paused:false,cg:0,tg:0,samples:{},pipe:null,last:performance.now(),anim:null};};
+  init();
+  const other=s=>s==="15"?"14":"15";
+  const cur=()=>(S.phase==="wait"||S.phase==="end")?other(S.start):S.start;
+  const TINT={"15":"#F6D9D4","14":"#D9E5F7"};
+  const nfmt=n=>Math.round(n).toLocaleString("fr-FR");
+  function resBands(g){ // schématique : réplication semi-conservative
+    let bs=bands(population("semi",g));
+    if(S.start==="14")bs=bs.map(b=>({f:1-b.f,w:b.w})).sort((a,b)=>a.f-b.f);
+    return bs;
+  }
+  function drawFlask(){
+    const c=cur(),n=Math.min(150,Math.max(1,Math.floor(Math.pow(2,S.cg))));
+    let o=`<defs><clipPath id="fc"><path d="M95 20 L125 20 L125 90 L190 250 Q192 262 180 262 L40 262 Q28 262 30 250 L95 90 Z"/></clipPath></defs>`;
+    o+=`<g clip-path="url(#fc)"><rect x="20" y="140" width="190" height="130" fill="${TINT[c]}"/>`;
+    for(let i=0;i<n;i++){const p=POS[i];o+=`<rect x="${p[0]-5}" y="${p[1]-2.5}" width="10" height="5" rx="2.5" fill="#2C2822" opacity=".75" transform="rotate(${p[2]} ${p[0]} ${p[1]})"/>`;}
+    o+=`</g><path d="M95 20 L125 20 L125 90 L190 250 Q192 262 180 262 L40 262 Q28 262 30 250 L95 90 Z" fill="none" stroke="${TAUPE}" stroke-width="3" stroke-linejoin="round"/>`;
+    o+=`<text x="110" y="290" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">Milieu ${c}N</text>`;
+    // courbe de croissance
+    const px=250,py=30,pw=200,ph=200;
+    o+=`<line x1="${px}" y1="${py+ph}" x2="${px+pw}" y2="${py+ph}" stroke="${INK}" stroke-width="2"/><line x1="${px}" y1="${py}" x2="${px}" y2="${py+ph}" stroke="${INK}" stroke-width="2"/>`;
+    o+=`<text x="${px+pw/2}" y="${py+ph+28}" text-anchor="middle" font-size="13" fill="${TAUPE}">Générations</text><text x="${px-6}" y="${py+6}" text-anchor="end" font-size="12" fill="${TAUPE}">32 768</text><text x="${px-6}" y="${py+ph+4}" text-anchor="end" font-size="12" fill="${TAUPE}">1</text>`;
+    o+=`<text x="${px+pw}" y="${py+ph+14}" text-anchor="end" font-size="12" fill="${TAUPE}">15</text><text x="${px}" y="${py+ph+14}" text-anchor="middle" font-size="12" fill="${TAUPE}">0</text>`;
+    let d="";const gmax=Math.min(S.cg,CG);
+    for(let g=0;g<=gmax+1e-9;g+=.1){const v=Math.pow(2,g);d+=(d?"L":"M")+(px+g/CG*pw).toFixed(1)+" "+(py+ph-(v-1)/32767*ph).toFixed(1);}
+    if(d)o+=`<path d="${d}" fill="none" stroke="${BLUE}" stroke-width="3"/>`;
+    const vv=Math.pow(2,gmax);o+=`<circle cx="${px+gmax/CG*pw}" cy="${py+ph-(vv-1)/32767*ph}" r="5" fill="${RED}"/>`;
+    o+=`<text x="${px+pw/2}" y="${py-10}" text-anchor="middle" font-size="14" font-weight="700" fill="${INK}">Nombre de bactéries</text>`;
+    $("#flask").innerHTML=o;
+    // suite 1, 2, 4, 8…
+    const k=Math.floor(S.cg+1e-9),seq=[];for(let i=0;i<=k;i++)seq.push(Math.pow(2,i));
+    const shown=seq.length>9?[...seq.slice(0,8),"…",seq[seq.length-1]]:seq;
+    $("#mSeq").innerHTML=S.phase==="choose"?"":`<b>Croissance exponentielle : le nombre double à chaque génération.</b> ${shown.map(x=>typeof x==="number"?nfmt(x):x).join(" → ")}`;
+  }
+  function drawSteps(){
+    const L=["Choisir le milieu de culture","Cultiver 15 générations (30 s chacune)","Transférer sur le milieu complémentaire","Attendre une génération","Prélever des bactéries","Extraire l'ADN","Centrifuger (gradient de CsCl)"];
+    let on=({choose:0,culture:1,ready:2,wait:3,end:3})[S.phase];
+    const p=S.pipe;let pst=p?(p.stage||4):null;
+    $("#steps").innerHTML=L.map((t,i)=>{let cl="";
+      if(p&&i>=4)cl=i===pst?"on":i<pst?"done":"";
+      else if(p&&i<4)cl="done";
+      else cl=i===on?"on":i<on?"done":"";
+      return `<li class="${cl}">${t}</li>`;}).join("");
+    $("#spd").innerHTML=SPEEDS.map(s=>`<button class="pill ${S.speed===s?"on":""}" data-sp="${s}" style="padding:3px 9px;font-size:14px">×${s}</button>`).join(" ");
+    document.querySelectorAll("#spd [data-sp]").forEach(b=>b.onclick=()=>{S.speed=+b.dataset.sp;drawSteps();});
+  }
+  function drawCtrl(){
+    const c=$("#mCtrl");let o="";
+    if(S.phase==="choose")o=`<span>Milieu initial :</span><button class="pill ${S.start==="15"?"on":""}" data-st="15">15N (lourd)</button><button class="pill ${S.start==="14"?"on":""}" data-st="14">14N (léger)</button><button class="pill go" id="goCult">Mettre les bactéries en culture</button>`;
+    else if(S.phase==="culture")o=`<span><b id="cgl"></b></span><div class="bar"><i id="cgb"></i></div><button class="pill" id="pz">${S.paused?"Reprendre":"Pause"}</button>`;
+    else if(S.phase==="ready")o=`<button class="pill go" id="goTr">Transférer sur le milieu ${other(S.start)}N</button><button class="pill" id="goSa">Prélever un échantillon (avant transfert)</button>`;
+    else o=`<span><b id="tgl"></b></span><div class="bar"><i id="tgb"></i></div><button class="pill" id="pz">${S.paused?"Reprendre":"Pause"}</button><button class="pill go" id="goSa">Prélever un échantillon</button>`;
+    o+=`<button class="pill" id="rst">Recommencer</button>`;
+    c.innerHTML=o;
+    document.querySelectorAll("#mCtrl [data-st]").forEach(b=>b.onclick=()=>{S.start=b.dataset.st;drawAll();});
+    const on=(id,f)=>{const e=$(id);if(e)e.onclick=f;};
+    on("#goCult",()=>{S.phase="culture";S.last=performance.now();drawAll();});
+    on("#goTr",()=>{S.phase="wait";S.tg=0;S.last=performance.now();drawAll();});
+    on("#pz",()=>{S.paused=!S.paused;S.last=performance.now();drawCtrl();});
+    on("#goSa",sample);
+    on("#rst",()=>{cancelAnimationFrame(S.anim);const sp=S.speed;init();S.speed=sp;drawAll();loop();});
+  }
+  function msg(t,cl=""){ $("#mMsg").innerHTML=t?`<div class="note ${cl}">${t}</div>`:""; }
+  function drawMsg(){
+    if(S.pipe){const m=["Prélèvement d'un échantillon de bactéries…","Extraction de l'ADN : les bactéries sont lysées, l'ADN est récupéré…","Centrifugation en gradient de chlorure de césium…"];msg(m[(S.pipe.stage||4)-4]);return;}
+    const m={choose:`Les bactéries <i>Escherichia coli</i> sont placées dans un milieu où la seule source d'azote est ${S.start==="15"?"du 15N (lourd)":"du 14N (léger)"}. Choisis le milieu, puis lance la culture.`,
+      culture:`Les bactéries se divisent : leur nombre double à chaque génération. Après 15 générations, tout leur ADN contient l'azote du milieu.`,
+      ready:`15 générations écoulées : l'ADN de toutes les bactéries ne contient que du ${S.start}N. Tu peux prélever des bactéries avant le transfert (génération 0) ou transférer sur le milieu ${other(S.start)}N.`,
+      wait:`Les bactéries sont dans le milieu ${other(S.start)}N. Attends la fin d'une génération puis prélève un échantillon : sa composition dépend du nombre de générations écoulées depuis le transfert.`,
+      end:`La culture s'arrête à la génération ${MAXG}. Observe les tubes : que deviennent les bandes ?`};
+    msg(m[S.phase]);
+  }
+  function drawAll(){drawSteps();drawCtrl();drawFlask();drawMsg();drawRes();}
+  function sample(){
+    if(S.pipe)return;
+    const g=Math.min(MAXG,Math.floor(S.tg+1e-6));
+    S.pipe={gen:g,t0:performance.now(),stage:4};drawSteps();drawMsg();
+  }
+  function drawRes(t=1){
+    const gs=[0,1,2,3,4];let o=scaleSVG(100);
+    gs.forEach((g,i)=>{const cx=170+i*135,label="Génération "+g,sm=S.samples[g];
+      if(S.pipe&&S.pipe.gen===g&&S.pipe.stage===6){
+        const bs=resBands(g);let x=tubeSVG(cx,[],label);
+        bs.forEach((b,k)=>{const y0=TY+TH/2+(k-(bs.length-1)/2)*10,y1=ypos(b.f);const y=y0+(y1-y0)*t,h=8+10*b.w;x+=`<rect x="${cx-22}" y="${y-h/2}" width="44" height="${h}" rx="3" fill="${INK}" opacity="${.25+.75*b.w}"/>`;});
+        o+=x;
+      } else if(sm)o+=tubeSVG(cx,sm,label,{pct:true});
+      else o+=`<g opacity=".35">${tubeSVG(cx,[],label)}</g>`;});
+    $("#mRes").innerHTML=o;
+    const ks=Object.keys(S.samples).map(Number).sort((a,b)=>a-b);
+    $("#mResTxt").innerHTML=ks.length?ks.map(g=>`<div class="note"><b>Génération ${g}${g===0?" (avant transfert)":""} :</b> ${describe(S.samples[g])}.</div>`).join(""):`<p class="small">Les tubes se rempliront à chaque prélèvement.</p>`;
+  }
+  function loop(){
+    const now=performance.now(),dt=(now-S.last)*S.speed;S.last=now;
+    if(!S.paused){
+      if(S.phase==="culture"){S.cg+=dt/GEN_MS;if(S.cg>=CG){S.cg=CG;S.phase="ready";drawAll();}}
+      else if(S.phase==="wait"){S.tg+=dt/GEN_MS;if(S.tg>=MAXG){S.tg=MAXG;S.phase="end";drawAll();}}
+    }
+    if(S.phase==="culture"){drawFlask();const k=Math.floor(S.cg);$("#cgl")&&($("#cgl").textContent="Génération "+k+" / "+CG);$("#cgb")&&($("#cgb").style.width=(S.cg/CG*100)+"%");}
+    if(S.phase==="wait"||S.phase==="end"){const k=Math.floor(S.tg+1e-9),fr=S.tg-k,rest=Math.ceil((1-fr)*GEN_MS/S.speed/1000);
+      $("#tgl")&&($("#tgl").textContent="Génération "+k+" après transfert"+(S.phase==="wait"?" · prochaine division dans "+rest+" s":""));
+      $("#tgb")&&($("#tgb").style.width=(fr*100)+"%");}
+    if(S.pipe){const e=now-S.pipe.t0;
+      let st=e<1200?4:e<2400?5:6;
+      if(st!==S.pipe.stage){S.pipe.stage=st;drawSteps();drawMsg();}
+      if(st===6){const t=Math.min(1,(e-2400)/1800);drawRes(1-Math.pow(1-t,3));
+        if(t>=1){S.samples[S.pipe.gen]=resBands(S.pipe.gen);S.pipe=null;drawAll();}}
+    }
+    S.anim=requestAnimationFrame(loop);
+  }
+  drawAll();loop();
+})();
+
+/* ---------- 5 · bilan interactif ---------- */
+(function(){
+  const MS=["cons","semi","disp"],GS=[0,1,2];
+  const truth={};MS.forEach(m=>{truth[m]={};GS.forEach(g=>truth[m][g]=same(bands(population(m,g)),OBS[g]));});
+  let ch={},sel=null,bad={},verified=false;
+  const reset=()=>{ch={};MS.forEach(m=>ch[m]={0:null,1:null,2:null});sel=null;bad={};verified=false;};
+  reset();
+  function drawMatrix(){
+    let o=`<table><tr><th>Modèle</th>${GS.map(g=>`<th>Génération ${g}</th>`).join("")}</tr>`;
+    MS.forEach(m=>{o+=`<tr><td><b>${MN[m]}</b></td>`;
+      GS.forEach(g=>{const v=ch[m][g];const cls=["cellb"];
+        if(sel&&sel.m===m&&sel.g===g)cls.push("sel");
+        if(v===true)cls.push("yes");if(v===false)cls.push("no");
+        if(verified&&bad[m+g])cls.push("bad");
+        if(verified&&!bad[m+g]&&v!==null)cls.push("good");
+        o+=`<td><button class="${cls.join(" ")}" data-m="${m}" data-g="${g}">${v===null?"à comparer":v?"✅ compatible":"❌ incompatible"}</button></td>`;});
+      o+=`</tr>`;});
+    $("#matrix").innerHTML=o+"</table>";
+    document.querySelectorAll("#matrix .cellb").forEach(b=>b.onclick=()=>{sel={m:b.dataset.m,g:+b.dataset.g};drawAll();});
+  }
+  function drawCmp(){
+    if(!sel){$("#cmp").hidden=true;return;}
+    $("#cmp").hidden=false;const {m,g}=sel;
+    $("#cmpTitle").textContent=MN[m]+" · génération "+g;
+    const pb=bands(population(m,g));
+    $("#cmpTubes").innerHTML=scaleSVG(100)+tubeSVG(165,pb,"Prédiction",{pct:true})+tubeSVG(310,OBS[g],"Expérience",{pct:true});
+    $("#cmpTxt").innerHTML=`<p style="margin:0 0 6px"><b>Le modèle prévoit :</b> ${describe(pb)}.</p><p style="margin:0"><b>L'expérience montre :</b> ${describe(OBS[g])}.</p>`;
+    $("#yes").classList.toggle("on",ch[m][g]===true);$("#no").classList.toggle("on",ch[m][g]===false);
+  }
+  function drawConcl(){
+    let o="",done=0,alive=[];
+    MS.forEach(m=>{
+      const vals=GS.map(g=>ch[m][g]);done+=vals.filter(v=>v!==null).length;
+      const firstNo=GS.find(g=>ch[m][g]===false);
+      if(firstNo!==undefined)o+=`<div class="note ko"><b>${MN[m]} : éliminé.</b> Il est incompatible avec l'expérience dès la génération ${firstNo}.</div>`;
+      else if(vals.every(v=>v===true)){alive.push(MN[m]);o+=`<div class="note ok"><b>${MN[m]} : retenu.</b> Il est compatible avec tous les résultats.</div>`;}
+      else if(vals.some(v=>v!==null))o+=`<div class="note"><b>${MN[m]} :</b> compatible pour l'instant, il reste des générations à comparer.</div>`;
+    });
+    if(done===9)o+=`<div class="note or"><b>Bilan de ta conclusion.</b> ${alive.length?"Modèle compatible avec toutes les générations : "+alive.join(", ")+".":"Aucun modèle ne résiste à tes comparaisons : revérifie tes choix."}</div>`;
+    $("#concl").innerHTML=o||`<p class="small">Elle apparaîtra au fur et à mesure de tes choix.</p>`;
+  }
+  function drawVerif(){
+    const o=$("#verifOut");
+    if(!verified){o.innerHTML="";$("#finalNotes").hidden=true;return;}
+    const empty=MS.flatMap(m=>GS.filter(g=>ch[m][g]===null)).length,nb=Object.keys(bad).length;
+    if(empty){o.innerHTML=`<div class="note">Il reste ${empty} case${empty>1?"s":""} à comparer avant de vérifier.</div>`;$("#finalNotes").hidden=true;return;}
+    if(nb){o.innerHTML=`<div class="note ko"><b>❌ La combinaison n'est pas la bonne.</b> ${nb} case${nb>1?"s sont":" est"} à revoir (entourée${nb>1?"s":""} en orange). Compare de nouveau, bande par bande, la prédiction et l'expérience.</div>`;$("#finalNotes").hidden=true;return;}
+    o.innerHTML=`<div class="note ok"><b>✅ La combinaison est correcte.</b> À la génération 1, une seule bande intermédiaire : le modèle conservatif, qui prévoit une bande lourde et une bande légère, est éliminé. À la génération 2, une bande intermédiaire et une bande légère : le modèle dispersif, qui ne prévoit qu'une seule bande, est éliminé. Seul le modèle semi-conservatif est compatible avec tous les résultats.</div>`;
+    $("#finalNotes").hidden=false;
+  }
+  function drawAll(){drawMatrix();drawCmp();drawConcl();drawVerif();}
+  function set(v){if(!sel)return;ch[sel.m][sel.g]=v;verified=false;bad={};drawAll();}
+  $("#yes").onclick=()=>set(true);$("#no").onclick=()=>set(false);
+  $("#verif").onclick=()=>{bad={};MS.forEach(m=>GS.forEach(g=>{if(ch[m][g]!==null&&ch[m][g]!==truth[m][g])bad[m+g]=true;}));verified=true;drawAll();};
+  $("#reset").onclick=()=>{reset();drawAll();};
+  drawAll();
+})();
+</script>
+</body>
+</html>
