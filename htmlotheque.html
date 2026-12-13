@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Htmlothèque · outils numériques · Génétique Première SVT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#acc9cd;--tealD:#5f8f96;--parch:#FFF8F0;--creme:#F5F0E8;--or:#C4A265;--terra:#C08060;--sauge:#7FA87F;--ink:#2C2822;--taupe:#6F5B40;--line:#E3D9C6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--parch);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-size:17px;line-height:1.5}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;margin:0}
+header{background:var(--teal);padding:28px 20px 22px}
+.wrap{max-width:980px;margin:0 auto}
+.kick{margin:0 0 6px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12}
+.lead{margin:10px 0 0;max-width:680px}
+main{padding:22px 20px 48px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.filters button{font:inherit;font-size:15px;border:1.5px solid var(--tealD);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--tealD);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+.card{background:#fff;border-radius:16px;border-top:7px solid var(--or);padding:18px 20px 18px;box-shadow:0 2px 0 rgba(44,40,34,.08);display:flex;flex-direction:column}
+.card.e{border-top-color:var(--sauge)}.card.p{border-top-color:var(--terra)}.card.t{border-top-color:var(--tealD)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--creme);color:var(--taupe);border-radius:999px;padding:3px 10px}
+.tag.pub{background:#E6F0E6;color:#3F6B3F}.tag.priv{background:#F6E6DC;color:#8A4B2E}
+h2{font-size:22px;margin:0 0 8px}
+dl{margin:0 0 12px}dt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe);margin-top:10px}dd{margin:2px 0 0}
+.go{margin-top:auto;padding-top:6px}
+.go a{display:inline-block;margin:6px 8px 0 0;padding:8px 16px;border-radius:10px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+.go a.sec{background:#fff;color:var(--ink);border:1.5px solid var(--ink)}
+.note{margin-top:26px;font-size:15px;color:var(--taupe)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><p class="kick">Page enseignant · non listée pour les élèves</p><h1>Htmlothèque · Génétique, Première spé SVT</h1><p class="lead">Les outils numériques créés pour le chapitre 1 « Transmettre le génotype », avec le but pédagogique de chacun et le moment où l'utiliser.</p></div></header>
+<main><div class="wrap">
+<div class="filters" id="f" role="group" aria-label="Filtrer"></div>
+<div class="grid" id="g"></div>
+<p class="note">Les outils « public » sont des pages de ce dépôt : adresse stable, accessibles aux élèves. Les outils « privé » sont des artefacts de ton compte Claude : seul ton compte peut les ouvrir. Pour une page, ajoute-la au dépôt, puis une entrée dans la liste TOOLS de ce fichier.</p>
+</div></main>
+<script>
+const B="https://matzyon.github.io/SVTNDM/";
+const TOOLS=[
+{t:"Simulateur · Mitose et méiose dans le temps",cat:"e",seance:"Séance 4 · étapes 1 et 2",pub:true,
+ but:"Faire relever, étape par étape, l'état de la cellule (chromosomes, chromatides par chromosome, ADN) pour déduire ce que fait chaque division, plutôt que de lui faire recopier un cours.",
+ contenu:"Curseur et lecture sur des photographies au microscope ; courbe de la quantité d'ADN ; exercice « Remettre dans l'ordre » ; défi « Fabrique la question » qui prépare la révision sur Mind·Folio.",
+ usage:"Binôme devant un poste, 20 min. Les relevés alimentent le tableau 2n = 4 de l'étape 2.",
+ liens:[["Ouvrir","mitose-meiose.html"]]},
+{t:"Simulateur · Expérience de Meselson et Stahl",cat:"e",seance:"Séance 2",pub:true,
+ but:"Faire éprouver une démarche scientifique : trois modèles de réplication concurrents, des prédictions à formuler, une expérience à réaliser, puis la confrontation qui élimine des modèles.",
+ contenu:"Marquage par la densité (azote lourd ou léger), centrifugation en direct, prédictions des modèles conservatif, semi-conservatif et dispersif, comparaison avec les résultats.",
+ usage:"Binôme. Les élèves doivent prédire avant d'expérimenter : ne pas montrer la conclusion d'emblée.",
+ liens:[["Ouvrir","meselson-stahl.html"]]},
+{t:"Index des coups de pouce",cat:"a",seance:"Séances 1 à 4",pub:true,
+ but:"Différencier sans donner la réponse : chaque aide guide la démarche (par où commencer, comprendre le document, construire ma réponse, vérifier ma démarche). Le téléphone sert de télécommande d'aide pendant que le travail se fait sur papier ou sur poste.",
+ contenu:"Une entrée par étape, regroupée par séance. Le QR code de la diapo de déroulé ouvre directement la bonne séance (?s=s1 à ?s=s4). Compteur d'aides ouvertes stocké sur l'appareil, aucune donnée collectée.",
+ usage:"Les élèves scannent une fois. À mettre à jour dès que le déroulé d'une séance change.",
+ liens:[["Ouvrir","index.html"],["Séance 4","index.html?s=s4"]]},
+{t:"Diaporama de classe · activités 1, 2, 2 bis et 4",cat:"p",seance:"Séances 1 à 4",pub:false,
+ but:"Piloter les séances : situations, consignes, déroulés minutés, productions, grille de relecture en pyramides d'indicateurs (fond et forme), annexe de coup de pouce, bonus Mind·Folio.",
+ contenu:"Environ 70 diapositives, dont le schéma de référence, les corrigés et la reprise des schémas produits par IA.",
+ usage:"Projeté en classe. Les corrigés sont dans le diaporama : ne pas les projeter avant l'étape prévue.",
+ liens:[["Ouvrir (compte Claude)","https://claude.ai/artifact/YFjxSAvfqUd2XmYtXP6929"]]},
+{t:"Schéma de référence animé · mitose et méiose, 2n = 4",cat:"p",seance:"Séance 4 · étape 7",pub:false,
+ but:"Servir de schéma type pour la structuration collégiale : montrer l'enchaînement des étapes et le nombre de chromosomes et de chromatides à chacune, après la production des élèves.",
+ contenu:"Cellule mère 2n = 4, mitose et méiose animées. C'est un corrigé : ne pas le diffuser avant l'étape 7. Sa palette n'est pas encore alignée sur le code couleur du schéma de référence du diaporama.",
+ usage:"Projeté par l'enseignant, étape par étape.",
+ liens:[["Ouvrir (compte Claude)","https://claude.ai/artifact/PzfgeYxxHcGkcbrDJJteNx"]]},
+{t:"Coup de pouce · Communiquer sous forme de schéma (page autonome)",cat:"a",seance:"Séance 4 · étape 4",pub:false,
+ but:"Aider à construire un schéma lisible : titre, échelle, légende et code couleur, fidélité du dessin, types de connecteurs.",
+ contenu:"Remplacée pour les élèves par l'étape 4 de l'index des coups de pouce. Conservée comme version autonome, privée.",
+ usage:"Aucun usage prévu en classe.",
+ liens:[["Ouvrir (compte Claude)","https://claude.ai/artifact/P3SDKNiUiFYr39xue6Fr2h"]]}
+];
+const CATS={e:"Expérimenter et déduire",a:"Aider les élèves",p:"Pilotage enseignant"};
+let cur=null;
+const f=document.getElementById("f"),g=document.getElementById("g");
+function render(){
+ f.innerHTML=[["", "Tous"],...Object.entries(CATS)].map(([k,v])=>`<button type="button" data-k="${k}" aria-pressed="${(cur||"")===k}">${v}</button>`).join("");
+ g.innerHTML=TOOLS.filter(x=>!cur||x.cat===cur).map(x=>`<article class="card ${x.cat==="e"?"e":x.cat==="p"?"p":"t"}"><div class="tags"><span class="tag">${CATS[x.cat]}</span><span class="tag">${x.seance}</span><span class="tag ${x.pub?"pub":"priv"}">${x.pub?"public":"privé"}</span></div><h2>${x.t}</h2><dl><dt>But pédagogique</dt><dd>${x.but}</dd><dt>Contenu</dt><dd>${x.contenu}</dd><dt>Usage</dt><dd>${x.usage}</dd></dl><div class="go">${x.liens.map((l,i)=>`<a class="${i?"sec":""}" href="${l[1]}">${l[0]}</a>`).join("")}</div></article>`).join("");
+}
+f.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cur=b.dataset.k||null;render()});
+render();
+</script>
+</body>
+</html>
