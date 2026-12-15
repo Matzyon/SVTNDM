@@ -195,6 +195,22 @@ tr.done td:first-child{background:var(--sauge)}
 /* Pied de page discret : collé au bas de l'écran */
 .credits{position:fixed;left:0;right:0;bottom:0;margin:0;padding:3px 28px;border:0;background:var(--parch);font-size:.62rem;gap:0 16px;opacity:.75;z-index:5}
 .wrap{padding-bottom:28px}
+
+/* Remplir la hauteur de l'écran (Production) */
+#p-prod .gprod{min-height:calc(100vh - 150px);align-items:stretch}
+#p-prod .gprod>.stack{grid-template-rows:auto auto 1fr}
+#p-prod .gprod>.side{grid-template-rows:auto 1fr}
+#p-prod .gprod>.stack>.card:last-child{display:flex;flex-direction:column}
+#p-prod .jal{flex:1 1 auto;height:100%}
+#p-prod .jal td{padding-top:0;padding-bottom:0}
+#p-prod .side>.card:last-child{display:flex;flex-direction:column}
+#p-prod #vals-body{flex:1 1 auto;display:flex;flex-direction:column}
+#p-prod #vals-body[hidden]{display:none!important}
+#p-prod #vals-body table{flex:1 1 auto}
+#p-prod #vals-body .note{margin-top:auto}
+@media (min-height:1180px){#p-prod .jal{font-size:1rem}}
+#p-prod .vals th:nth-child(1){width:33%}#p-prod .vals th:nth-child(2){width:16%}#p-prod .vals th:nth-child(3){width:11%}#p-prod .vals th:nth-child(4){width:22%}#p-prod .vals th:nth-child(5){width:18%}
+#p-prod .vals td:first-child{font-size:.74rem}
 </style>
 </head>
 <body>
