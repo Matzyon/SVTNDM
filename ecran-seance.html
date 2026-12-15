@@ -69,6 +69,14 @@ h1{font-size:clamp(1.6rem,2.6vw,2.8rem);line-height:1.1}
 .vals td:last-child{border-radius:0 10px 10px 0}
 .vals h3{margin:0 0 4px;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe)}
 
+/* Curseur de temps sur la barre et souligneur dans les jalons */
+.barwrap{position:relative;margin-top:42px}
+.barwrap .bar{margin-top:0}
+.cursor{position:absolute;top:-10px;bottom:-10px;left:0;width:0;pointer-events:none}
+.cursor::before{content:"";position:absolute;left:-2px;top:0;bottom:0;width:4px;border-radius:2px;background:var(--ink)}
+.cursor b{position:absolute;bottom:100%;left:0;transform:translateX(-50%);margin-bottom:4px;padding:2px 10px;border-radius:999px;background:var(--ink);color:#fff;font-size:.95rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cursor b::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:var(--ink)}
+
 /* Jalons */
 table{width:100%;border-collapse:separate;border-spacing:0 6px}
 th{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--taupe);text-align:left;padding:0 12px}
@@ -178,7 +186,7 @@ tr.done td:first-child{background:var(--sauge)}
           <p class="q" id="prod-q"></p>
         </div>
       </div>
-      <div class="bar" id="prod-bar" aria-hidden="true"></div>
+      <div class="barwrap" aria-hidden="true"><div class="bar" id="prod-bar"></div><div class="cursor" id="prod-cur"><b id="prod-cur-t">0:00</b></div></div>
       <div class="ctrl">
         <button class="btn sauge" id="prod-go">Démarrer</button>
         <button class="btn ghost" id="prod-reset">Remettre à 40:00</button>
@@ -340,6 +348,20 @@ function prodRender(){
     if(pIdx!==-1||el>0){beep($('#prod-snd').checked,idx>=SEQ.length?523:880,idx>=SEQ.length?.8:.35)}
     pIdx=idx;
   }
+  /* curseur : position dans les 40 minutes */
+  var cur=$('#prod-cur'),pc=el/PT*100;
+  cur.style.left=pc+'%';
+  var ct=$('#prod-cur-t');ct.textContent=mmss(el);
+  ct.style.transform=pc<5?'translateX(-12%)':(pc>95?'translateX(-88%)':'translateX(-50%)');
+  /* souligneur : progression continue dans la ligne de jalon */
+  SEQ.forEach(function(s,i){
+    var r=$('#pr'+i),tds=r.children,W=r.offsetWidth||1,f=i<idx?1:(i===idx?(el-start)/s[1]:0),col=i<idx?'var(--sauge)':'var(--or)';
+    for(var k=0;k<tds.length;k++){
+      var td=tds[k],l=td.offsetLeft/W,w=td.offsetWidth/W,loc=Math.max(0,Math.min(1,(f-l)/w));
+      if(loc>0){td.style.backgroundImage='linear-gradient(90deg,'+col+','+col+')';td.style.backgroundSize=(loc*100)+'% 6px';td.style.backgroundPosition='0 100%';td.style.backgroundRepeat='no-repeat'}
+      else{td.style.backgroundImage='';td.style.backgroundSize='';td.style.backgroundPosition='';td.style.backgroundRepeat=''}
+    }
+  });
   $('#prod-go').textContent=ptimer.run?'Pause':(el>0&&el<PT?'Reprendre':'Démarrer');
 }
 $('#prod-go').onclick=function(){
