@@ -58,6 +58,17 @@ h1{font-size:clamp(1.6rem,2.6vw,2.8rem);line-height:1.1}
 .seg.done i{width:100%;background:var(--sauge)}
 .seg.cur i{background:var(--or)}
 
+/* Valeurs de référence (tableaux complétés en classe, 2n = 4) */
+.duo2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media (max-width:900px){.duo2{grid-template-columns:minmax(0,1fr)}}
+.vals{border-spacing:0 4px}
+.vals th{font-size:.72rem;padding:0 6px;text-align:center;line-height:1.2}
+.vals th:first-child{text-align:left}
+.vals td{padding:6px 6px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700;background:#fff}
+.vals td:first-child{width:auto;text-align:left;font-family:inherit;font-weight:600;background:#fff;color:var(--ink);border-radius:10px 0 0 10px;padding-left:10px}
+.vals td:last-child{border-radius:0 10px 10px 0}
+.vals h3{margin:0 0 4px;font-size:.9rem;letter-spacing:.1em;text-transform:uppercase;color:var(--taupe)}
+
 /* Jalons */
 table{width:100%;border-collapse:separate;border-spacing:0 6px}
 th{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--taupe);text-align:left;padding:0 12px}
@@ -181,6 +192,14 @@ tr.done td:first-child{background:var(--sauge)}
         <tbody id="prod-rows"></tbody>
       </table>
       <p class="note">Organisez-vous comme vous voulez. Les questions ne sont pas exhaustives : elles vous lancent.</p>
+    </section>
+    <section class="card" aria-label="Valeurs de référence">
+      <p class="label">Valeurs de référence · cellule mère 2n = 4</p>
+      <div class="duo2">
+        <div><h3>Mitose</h3><table class="vals"><thead><tr><th>État</th><th>Chromo-somes</th><th>Paires</th><th>Chromatides par chromosome</th><th>Molécules d’ADN</th></tr></thead><tbody><tr><td>G1</td><td>4</td><td>2</td><td>1</td><td>4</td></tr><tr><td>Après la phase S</td><td>4</td><td>2</td><td>2</td><td>8</td></tr><tr><td>Métaphase</td><td>4</td><td>2</td><td>2</td><td>8</td></tr><tr><td>Anaphase, par pôle</td><td>4</td><td>2</td><td>1</td><td>4</td></tr><tr><td>Cellule fille</td><td>4</td><td>2</td><td>1</td><td>4</td></tr></tbody></table></div>
+        <div><h3>Méiose</h3><table class="vals"><thead><tr><th>État</th><th>Chromo-somes</th><th>Paires</th><th>Chromatides par chromosome</th><th>Molécules d’ADN</th></tr></thead><tbody><tr><td>Métaphase I</td><td>4</td><td>2</td><td>2</td><td>8</td></tr><tr><td>Anaphase I, par pôle</td><td>2</td><td>0</td><td>2</td><td>4</td></tr><tr><td>Métaphase II</td><td>2</td><td>0</td><td>2</td><td>4</td></tr><tr><td>Anaphase II, par pôle</td><td>2</td><td>0</td><td>1</td><td>2</td></tr><tr><td>Cellule finale</td><td>2</td><td>0</td><td>1</td><td>2</td></tr></tbody></table></div>
+      </div>
+      <p class="note">Tableaux complétés en classe : ils servent à contrôler ton schéma, pas à le recopier.</p>
     </section>
   </div>
   <aside class="card or qr" aria-label="Coup de pouce">
