@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Écran de séance · minuteur et entraînement · Génétique Première SVT</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:wght@600;700&display=swap">
+<style>
+/* Mise en page : une barre d'onglets, puis deux colonnes (consigne et minuteur à gauche, QR ou réglages à droite) */
+:root{
+  --teal:#acc9cd; --tealD:#5f8f96; --parch:#FFF8F0; --cream:#F5F0E8;
+  --or:#C4A265; --terra:#C08060; --sauge:#7FA87F; --ink:#2C2822; --taupe:#8B7355;
+  --serif:'Fraunces',Georgia,'Times New Roman',serif; --sans:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--parch);color:var(--ink);font-family:var(--sans);font-size:clamp(16px,1.15vw,22px);line-height:1.4}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--tealD);outline-offset:2px}
+.wrap{max-width:1840px;margin:0 auto;padding:20px 28px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.eyebrow{margin:0 0 4px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:var(--or)}
+h1{font-size:clamp(1.6rem,2.6vw,2.8rem);line-height:1.1}
+.tabs{display:flex;gap:8px}
+.tab{border:2px solid var(--tealD);background:transparent;color:var(--tealD);border-radius:40px;padding:8px 22px;font-weight:700}
+.tab[aria-selected="true"]{background:var(--tealD);color:#fff}
+.card{background:#fff;border-radius:18px;padding:20px 24px;border-top:8px solid var(--teal);box-shadow:0 2px 0 rgba(44,40,34,.06)}
+.card.or{border-top-color:var(--or)}
+.label{margin:0 0 6px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--taupe)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.stack{display:grid;gap:20px;min-width:0}
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
+[hidden]{display:none!important}
+
+/* Consigne */
+.consigne{background:#F3EAD7;border-left:10px solid var(--or);border-radius:0 14px 14px 0;padding:16px 26px;font-family:var(--serif);font-size:clamp(1.2rem,1.9vw,2rem);line-height:1.25}
+
+/* Minuteur */
+.clock{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:center;justify-content:space-between}
+.time{font-family:var(--serif);font-weight:700;font-size:clamp(3.6rem,7vw,7.5rem);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.time.late{color:var(--terra)}
+.now{min-width:0;flex:1 1 380px}
+.now h2{font-size:clamp(1.5rem,2.4vw,2.6rem)}
+.now .sub{margin:2px 0 0;color:var(--taupe);font-weight:500;font-variant-numeric:tabular-nums}
+.q{margin:10px 0 0;font-size:clamp(1.1rem,1.6vw,1.7rem);font-weight:500}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.btn{border:0;border-radius:12px;padding:10px 22px;font-weight:700;background:var(--or);color:var(--ink)}
+.btn.ghost{background:transparent;border:2px solid var(--taupe);color:var(--taupe)}
+.btn.sauge{background:var(--sauge);color:#fff}
+.snd{display:flex;gap:8px;align-items:center;color:var(--taupe);font-size:.9rem}
+.bar{position:relative;display:flex;height:22px;border-radius:12px;overflow:hidden;margin-top:16px;background:var(--cream)}
+.seg{position:relative;height:100%;border-right:3px solid #fff}
+.seg:last-child{border-right:0}
+.seg i{position:absolute;inset:0;width:0;background:var(--teal);display:block}
+.seg.done i{width:100%;background:var(--sauge)}
+.seg.cur i{background:var(--or)}
+
+/* Jalons */
+table{width:100%;border-collapse:separate;border-spacing:0 6px}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;color:var(--taupe);text-align:left;padding:0 12px}
+td{background:#fff;padding:10px 12px;vertical-align:middle}
+td:first-child{border-radius:12px 0 0 12px;width:3.2rem;text-align:center;font-family:var(--serif);font-weight:700;background:var(--or);color:#fff}
+td:last-child{border-radius:0 12px 12px 0}
+td.t{color:var(--taupe);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cur td{background:#F3EAD7;font-weight:700}
+tr.cur td:first-child{background:var(--ink)}
+tr.done td{opacity:.55}
+tr.done td:first-child{background:var(--sauge)}
+
+/* QR */
+.qr{display:grid;justify-items:center;gap:10px;text-align:center}
+.qr svg{width:min(100%,280px);height:auto;border-radius:8px}
+.qr .big{margin:0;font-weight:700;font-size:1.15rem}
+.qr small{color:var(--taupe);word-break:break-all}
+.note{color:var(--taupe);font-size:.95rem;margin:8px 0 0}
+
+/* S'entraîner */
+.opts{display:grid;gap:18px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--tealD);background:#fff;color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--tealD);color:#fff}
+.mother{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 20px}
+.mother .n2{font-family:var(--serif);font-weight:700;font-size:clamp(2.2rem,4vw,4.4rem);line-height:1}
+.steps{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.steps li{display:grid;grid-template-columns:3.2rem 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:8px 12px}
+.steps .k{font-family:var(--serif);font-weight:700;background:var(--or);color:#fff;border-radius:8px;text-align:center;padding:2px 0}
+.steps .d{color:var(--taupe);font-variant-numeric:tabular-nums;white-space:nowrap}
+.steps li.cur{background:#F3EAD7;font-weight:700}
+.steps li.cur .k{background:var(--ink)}
+.steps li.done{opacity:.55}
+.steps li.done .k{background:var(--sauge)}
+.steps .p{display:block;font-weight:400;font-size:.95rem;color:var(--ink);margin-top:2px}
+
+/* Corrigé */
+.corr h3{font-size:1.4rem;margin:0 0 8px}
+.states{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.cell{background:var(--parch);border:2px solid var(--cream);border-radius:14px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+.cell b{font-family:var(--serif);font-size:1.1rem}
+.cell .cnt{font-size:.9rem;color:var(--taupe);font-variant-numeric:tabular-nums}
+.chromos{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-end}
+.chromos span{display:grid;justify-items:center;font-size:.75rem;color:var(--taupe);font-variant-numeric:tabular-nums}
+.mol{display:inline-grid;gap:0;font-family:ui-monospace,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+.strand{display:flex;gap:3px;align-items:center;padding:3px 8px;border-radius:8px}
+.strand.old{background:#E4E0DA}
+.strand.new{background:#D9ECEF}
+.strand em{font-style:normal;font-size:.75rem;color:var(--taupe);width:1.6em}
+.nt{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:6px;font-weight:700;font-size:.95rem;color:var(--ink)}
+.nA{background:#cfe3cf}.nT{background:#efd2c2}.nC{background:#bcd9de}.nG{background:#ecdcb4}
+.links{display:flex;gap:3px;padding:0 8px;color:var(--taupe);line-height:1}
+.links span{width:1.7em;text-align:center}
+.molrow{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-start}
+.molrow figure{margin:0;display:grid;gap:6px}
+.molrow figcaption{font-size:.9rem;color:var(--taupe);font-family:var(--sans)}
+.frag{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+.nx{background:transparent!important;border:2px dashed var(--taupe);color:var(--taupe)!important;font-weight:400!important}
+.repl{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;overflow-x:auto;padding:4px 0 8px}
+.repl figure{margin:0;display:grid;gap:6px;justify-items:start;flex:0 0 auto}
+.repl figcaption{font-size:.85rem;color:var(--taupe);width:0;min-width:100%}
+.repl .pair{display:flex;gap:10px}
+.repl .nt{width:1.3em;height:1.3em;font-size:.8rem}
+.repl .links span{width:1.3em}
+.repl .strand{padding:3px 6px;gap:2px}
+.repl .links{gap:2px;padding:0 6px}
+.repl .gap{height:12px}
+.arr{font-size:1.8rem;color:var(--taupe);flex:0 0 auto}
+.tag{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 10px;border-radius:20px;background:var(--cream);border:1.5px solid var(--or);color:var(--taupe);font-family:var(--sans);font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.duo .states{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media (max-width:1100px){.duo{grid-template-columns:minmax(0,1fr)}}
+.credits{margin:32px 0 0;padding-top:14px;border-top:2px solid var(--cream);color:var(--taupe);font-size:.85rem;display:flex;flex-wrap:wrap;gap:4px 24px}
+.lock{display:grid;gap:10px}
+.lock .in{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lock input{font:inherit;padding:10px 14px;border:2px solid var(--taupe);border-radius:10px;min-width:min(100%,420px);letter-spacing:.08em;text-transform:uppercase;background:#fff;color:var(--ink)}
+.lock .err{color:var(--terra);font-weight:700;margin:0}
+.legend{font-size:.9rem;color:var(--taupe);margin:12px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <p class="eyebrow">Première spécialité SVT · Chapitre 1 · Transmettre le génotype</p>
+    <h1 id="titre">Séance 4 · Production du schéma bilan</h1>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Pages">
+    <button class="tab" role="tab" id="tab-prod" aria-selected="true" aria-controls="p-prod">Production</button>
+    <button class="tab" role="tab" id="tab-ent" aria-selected="false" aria-controls="p-ent">S’entraîner</button>
+  </div>
+</header>
+
+<!-- PAGE 1 : PRODUCTION -->
+<main id="p-prod" role="tabpanel" aria-labelledby="tab-prod">
+<div class="grid">
+  <div class="stack">
+    <div class="consigne">Réalise la comparaison de la mitose et de la méiose à partir d’une cellule mère 2n = 4. Précise l’échelle de chaque représentation. Construis un code couleur cohérent et justifie-le dans une légende.</div>
+    <section class="card or" aria-label="Minuteur de production">
+      <div class="clock">
+        <div class="time" id="prod-time" aria-live="off">40:00</div>
+        <div class="now">
+          <p class="label">Séquence en cours</p>
+          <h2 id="prod-seq">Prêt à démarrer</h2>
+          <p class="sub" id="prod-sub">40 minutes, six séquences. Les repères ne sont pas des consignes.</p>
+          <p class="q" id="prod-q"></p>
+        </div>
+      </div>
+      <div class="bar" id="prod-bar" aria-hidden="true"></div>
+      <div class="ctrl">
+        <button class="btn sauge" id="prod-go">Démarrer</button>
+        <button class="btn ghost" id="prod-reset">Remettre à 40:00</button>
+        <label class="snd"><input type="checkbox" id="prod-snd" checked> Bip à chaque repère</label>
+      </div>
+    </section>
+    <section class="card" aria-label="Jalons de la production">
+      <p class="label">Jalons de la production</p>
+      <table>
+        <thead><tr><th>#</th><th>Séquence</th><th>Durée</th><th>Repère</th><th>Question pour partir sur de bons rails</th></tr></thead>
+        <tbody id="prod-rows"></tbody>
+      </table>
+      <p class="note">Organisez-vous comme vous voulez. Les questions ne sont pas exhaustives : elles vous lancent.</p>
+    </section>
+  </div>
+  <aside class="card or qr" aria-label="Coup de pouce">
+    <p class="label">Coup de pouce</p>
+    <div id="qr-box"></div>
+    <p class="big">Scanne si tu bloques</p>
+    <small>matzyon.github.io/SVTNDM</small>
+    <p class="note">Les coups de pouce avancent par paliers : un domaine à regarder, puis un début de question, jamais une réponse.</p>
+  </aside>
+</div>
+</main>
+
+<!-- PAGE 2 : S'ENTRAÎNER -->
+<main id="p-ent" role="tabpanel" aria-labelledby="tab-ent" hidden>
+<div class="grid">
+  <div class="stack">
+    <section class="card" aria-label="Réglages">
+      <div class="opts">
+        <div><p class="label">Durée</p><div class="row" id="o-dur"></div></div>
+        <div><p class="label">Exercice</p><div class="row" id="o-ex"></div></div>
+        <div><p class="label">Cellule mère</p><div class="row" id="o-n2"></div></div>
+      </div>
+    </section>
+    <section class="card or" aria-label="Minuteur d’entraînement">
+      <div class="mother"><span class="label" style="margin:0">Cellule mère</span><span class="n2" id="e-n2">2n = 4</span></div>
+      <div class="frag"><span class="label" style="margin:0">Fragment d’ADN de la cellule mère (une molécule)</span><div id="e-frag"></div></div>
+      <div class="clock" style="margin-top:12px">
+        <div class="time" id="e-time">10:00</div>
+        <div class="now">
+          <p class="label">Étape en cours</p>
+          <h2 id="e-seq">Prêt à démarrer</h2>
+          <p class="sub" id="e-sub"></p>
+          <p class="q" id="e-q"></p>
+        </div>
+      </div>
+      <div class="bar" id="e-bar" aria-hidden="true"></div>
+      <div class="ctrl">
+        <button class="btn sauge" id="e-go">Démarrer</button>
+        <button class="btn ghost" id="e-reset">Remettre à zéro</button>
+        <button class="btn" id="e-new">Tirer une autre cellule mère</button>
+        <button class="btn ghost" id="e-show">Afficher le corrigé</button>
+        <label class="snd"><input type="checkbox" id="e-snd" checked> Bip à chaque étape</label>
+      </div>
+    </section>
+    <section class="card or lock" id="e-lock" aria-label="Code du corrigé" hidden>
+      <p class="label">Corrigé verrouillé</p>
+      <p style="margin:0">Pour afficher le corrigé, saisis le code : les initiales des phases de la division, dans l’ordre (P, M, A, T), avec I ou II pour la méiose. Pour l’interphase : G1, S, G2. Pour le schéma complet : la mitose, puis la méiose.</p>
+      <div class="in"><input id="e-code" type="text" autocomplete="off" spellcheck="false" aria-label="Code du corrigé" placeholder="Code"><button class="btn sauge" id="e-ok" type="button">Valider</button></div>
+      <p class="err" id="e-err" role="alert"></p>
+    </section>
+    <section class="card corr" id="e-corr" aria-label="Corrigé" hidden></section>
+  </div>
+  <aside class="card" aria-label="Étapes de l’exercice">
+    <p class="label">Étapes minutées</p>
+    <ol class="steps" id="e-steps"></ol>
+    <p class="note">Production de mémoire sur papier. Le corrigé est verrouillé : le code est la succession des étapes de la division, à retrouver de mémoire.</p>
+  </aside>
+</div>
+</main>
+<footer class="credits">
+  <span>Conception pédagogique : Julien Mattard, professeur de SVT, Notre-Dame des Missions</span>
+  <span>Réalisation : Claude (Anthropic)</span>
+</footer>
+</div>
+
+<script>
+/* ---------- Utilitaires ---------- */
+var $=function(s){return document.querySelector(s)};
+function mmss(s){s=Math.max(0,Math.ceil(s));var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+var AC=null;
+function beep(on,f,d){
+  if(!on)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f||880;o.connect(g);g.connect(AC.destination);
+    g.gain.setValueAtTime(.0001,AC.currentTime);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+(d||.35));
+    o.start();o.stop(AC.currentTime+(d||.35)+.05);
+  }catch(e){}
+}
+function Timer(){this.acc=0;this.t0=0;this.run=false}
+Timer.prototype.el=function(){return this.acc+(this.run?(Date.now()-this.t0)/1000:0)};
+Timer.prototype.start=function(){if(!this.run){this.t0=Date.now();this.run=true}};
+Timer.prototype.pause=function(){if(this.run){this.acc=this.el();this.run=false}};
+Timer.prototype.reset=function(){this.acc=0;this.run=false};
+
+/* ---------- Onglets ---------- */
+function showTab(p){
+  var prod=(p==='prod');
+  $('#p-prod').hidden=!prod;$('#p-ent').hidden=prod;
+  $('#tab-prod').setAttribute('aria-selected',prod);$('#tab-ent').setAttribute('aria-selected',!prod);
+  $('#titre').textContent=prod?'Séance 4 · Production du schéma bilan':'S’entraîner · Production de mémoire';
+}
+$('#tab-prod').onclick=function(){showTab('prod')};
+$('#tab-ent').onclick=function(){showTab('ent')};
+
+/* ---------- Page Production ---------- */
+var SEQ=[
+ ['Cellule mère',300,'À quoi ressemble le génotype d’une cellule mère 2n = 4 au départ ?'],
+ ['Interphase',360,'Que devient le matériel génétique avant la division, et comment le représenter ?'],
+ ['Mitose',540,'Combien de cellules à la fin, et que contient chacune ?'],
+ ['Méiose · division I',480,'Qu’est-ce qui se sépare en anaphase I ?'],
+ ['Méiose · division II',360,'Qu’est-ce qui se sépare en anaphase II ? Combien de cellules en télophase II ?'],
+ ['Reprise de cohérence',360,'Mon schéma raconte-t-il la même histoire du début à la fin ? Ma légende le dit-elle ?']
+];
+var PT=2400, ptimer=new Timer(), pIdx=-1, pDone=false;
+(function buildProd(){
+  var cum=0,rows='',bar='';
+  SEQ.forEach(function(s,i){
+    cum+=s[1];
+    rows+='<tr id="pr'+i+'"><td>'+(i+1)+'</td><td>'+s[0]+'</td><td class="t">'+(s[1]/60)+' min</td><td class="t">à '+(cum/60)+' min</td><td>'+s[2]+'</td></tr>';
+    bar+='<div class="seg" id="ps'+i+'" style="flex:'+s[1]+'"><i></i></div>';
+  });
+  $('#prod-rows').innerHTML=rows;$('#prod-bar').innerHTML=bar;
+})();
+function seqIndex(el){var c=0;for(var i=0;i<SEQ.length;i++){c+=SEQ[i][1];if(el<c)return i}return SEQ.length}
+function prodRender(){
+  var el=Math.min(ptimer.el(),PT), idx=seqIndex(el), rem=PT-el;
+  $('#prod-time').textContent=mmss(rem);
+  $('#prod-time').className='time'+(rem<=0?' late':'');
+  var start=0;for(var i=0;i<idx;i++)start+=SEQ[i][1];
+  SEQ.forEach(function(s,i){
+    var r=$('#pr'+i),g=$('#ps'+i);
+    r.className=i<idx?'done':(i===idx?'cur':'');
+    g.className='seg'+(i<idx?' done':(i===idx?' cur':''));
+    g.firstChild.style.width=(i<idx?100:(i===idx?((el-start)/s[1]*100):0))+'%';
+    if(i<idx)g.firstChild.style.width='';
+  });
+  if(idx>=SEQ.length){
+    $('#prod-seq').textContent='Temps écoulé';
+    $('#prod-sub').textContent='Photographiez votre schéma, puis passez à l’auto-évaluation.';
+    $('#prod-q').textContent='';
+  }else if(ptimer.run||el>0){
+    $('#prod-seq').textContent=(idx+1)+' · '+SEQ[idx][0];
+    $('#prod-sub').textContent='Il reste '+mmss(start+SEQ[idx][1]-el)+' sur cette séquence (repère indicatif).';
+    $('#prod-q').textContent=SEQ[idx][2];
+  }
+  if(idx!==pIdx){
+    if(pIdx!==-1||el>0){beep($('#prod-snd').checked,idx>=SEQ.length?523:880,idx>=SEQ.length?.8:.35)}
+    pIdx=idx;
+  }
+  $('#prod-go').textContent=ptimer.run?'Pause':(el>0&&el<PT?'Reprendre':'Démarrer');
+}
+$('#prod-go').onclick=function(){
+  if(ptimer.run)ptimer.pause();else{if(ptimer.el()>=PT)ptimer.reset();ptimer.start();beep($('#prod-snd').checked,660,.2)}
+  prodRender();
+};
+$('#prod-reset').onclick=function(){ptimer.reset();pIdx=-1;$('#prod-seq').textContent='Prêt à démarrer';$('#prod-sub').textContent='40 minutes, six séquences. Les repères ne sont pas des consignes.';$('#prod-q').textContent='';prodRender()};
+
+/* ---------- Page S'entraîner : données ---------- */
+var COLORS=['#5f8f96','#C4A265','#C08060','#7FA87F'];
+var DUR=[5,10,20,25], EXS=[
+ {id:'inter',label:'Interphase',steps:[['Cellule mère',30],['Interphase',55],['Relecture',15]]},
+ {id:'mit',label:'Interphase + mitose',steps:[['Cellule mère',15],['Interphase',25],['Mitose',45],['Relecture',15]]},
+ {id:'mei',label:'Interphase + méiose',steps:[['Cellule mère',12],['Interphase',18],['Méiose I',30],['Méiose II',28],['Relecture',12]]},
+ {id:'full',label:'Schéma complet',steps:[['Cellule mère',12.5],['Interphase',15],['Mitose',22.5],['Méiose I',20],['Méiose II',15],['Relecture',15]]}
+];
+var N2OPT=['Aléatoire',2,4,6,8];
+var st={dur:10,ex:'mit',n2opt:'Aléatoire',cell:null,corr:false,ask:false,unlocked:false}, etimer=new Timer(), eIdx=-1, eEnded=false;
+
+function drawCell(){
+  var n2=st.n2opt==='Aléatoire'?[2,4,6,8][Math.floor(Math.random()*4)]:+st.n2opt;
+  var n=n2/2, orient=[];
+  for(var i=0;i<n;i++)orient.push(Math.random()<.5);
+  st.cell={n2:n2,n:n,orient:orient,seq:randSeq(5)};
+}
+function exDef(){return EXS.filter(function(e){return e.id===st.ex})[0]}
+function stepList(){
+  var ex=exDef(),total=st.dur*60,acc=0,out=[];
+  ex.steps.forEach(function(s,i){
+    var d=(i===ex.steps.length-1)?total-acc:Math.round(total*s[1]/100);
+    out.push({name:s[0],d:d,start:acc});acc+=d;
+  });
+  return out;
+}
+function prompt(name){
+  var X=st.cell.n2;
+  switch(name){
+   case 'Cellule mère':return 'Représente de mémoire la cellule mère 2n = '+X+' : combien de chromosomes, de paires d’homologues ?';
+   case 'Interphase':return 'Représente la chromatine en G1, puis après la phase S, et la réplication semi-conservative du fragment d’ADN tiré.';
+   case 'Mitose':return 'Représente les étapes de la mitose dans l’ordre, jusqu’aux cellules filles. Que contient chaque cellule fille ?';
+   case 'Méiose I':return 'Représente les étapes de la division I dans l’ordre : que deviennent les homologues ? Que contient chaque cellule à la fin ?';
+   case 'Méiose II':return 'Représente les étapes de la division II dans l’ordre : qu’est-ce qui se sépare ? Combien de cellules au final, que contient chacune ?';
+   default:return 'Relis : légende, échelle, nombres de chromosomes et de molécules d’ADN à chaque étape.';
+  }
+}
+
+/* ---------- Dessin : chromosomes condensés (barres) et chromatine décondensée (traits ondulés) ---------- */
+/* un trait = une molécule d'ADN ; trait plein = homologue a, vide ou pointillé = homologue b */
+function bar(x,color,full,h){
+  return '<rect x="'+x+'" y="2" width="9" height="'+h+'" rx="4.5" fill="'+(full?color:'#fff')+'" stroke="'+color+'" stroke-width="2"/>';
+}
+function wave(x,color,full){
+  return '<path d="M'+x+',3 q6,5 0,10 t0,10 t0,10 t0,10" fill="none" stroke="'+color+'" stroke-width="3.2" stroke-linecap="round"'+(full?'':' stroke-dasharray="1 5.5"')+'/>';
+}
+/* kind : c1 chromosome 1 chromatide, c2 chromosome 2 chromatides, h1 chromatine simple, h2 chromatine répliquée */
+function chromo(pair,homo,kind){
+  var color=COLORS[pair%COLORS.length],full=(homo==='a'),dbl=(kind==='c2'||kind==='h2'),W=dbl?26:14,s;
+  s='<svg width="'+W+'" height="42" viewBox="0 0 '+W+' 42" aria-hidden="true">';
+  if(kind.charAt(0)==='c'){
+    if(dbl){s+=bar(3,color,full,36)+bar(12,color,full,36)+'<ellipse cx="12" cy="21" rx="6.5" ry="3.5" fill="'+color+'" stroke="#fff" stroke-width="1.5"/>'}
+    else s+=bar(2,color,full,36);
+  }
+  else{s+=wave(6,color,full);if(dbl)s+=wave(19,color,full)}
+  s+='</svg>';
+  return '<span title="Paire '+(pair+1)+', homologue '+homo+'">'+s+'<span>'+(pair+1)+homo+'</span></span>';
+}
+function setOf(n,pick,kind){
+  var out='';
+  for(var i=0;i<n;i++){var p=pick(i);for(var k=0;k<p.length;k++)out+=chromo(i,p.charAt(k),kind)}
+  return '<div class="chromos">'+out+'</div>';
+}
+function cellBox(title,cnt,body,sub){return '<div class="cell"><b>'+title+'</b>'+(sub?'<span class="cnt">'+sub+'</span>':'')+body+'<span class="cnt">'+cnt+'</span></div>'}
+
+/* ---------- ADN : fragment tiré au hasard, deux brins ---------- */
+var BASES=['A','T','C','G'],COMP={A:'T',T:'A',C:'G',G:'C'};
+function randSeq(len){var s=[];for(var i=0;i<len;i++)s.push(BASES[Math.floor(Math.random()*4)]);return s}
+function compSeq(s){return s.map(function(b){return COMP[b]})}
+function strandHTML(seq,cls,l,r){return '<div class="strand '+cls+'">'+seq.map(function(b){return b?'<span class="nt n'+b+'">'+b+'</span>':'<span class="nt nx">·</span>'}).join('')+'</div>'}
+function molHTML(top,topCls,bot,botCls){
+  var links=top.map(function(b,i){return '<span>'+((b&&bot[i])?'¦':'&nbsp;')+'</span>'}).join('');
+  return '<div class="mol">'+strandHTML(top,topCls,'5’','3’')+'<div class="links">'+links+'</div>'+strandHTML(bot,botCls,'3’','5’')+'</div>';
+}
+function fragHTML(){var s1=st.cell.seq;return molHTML(s1,'old',compSeq(s1),'old')}
+
+/* ---------- Succession des étapes ---------- */
+function stagesMit(n,X,c){
+  var all=function(){return 'ab'};
+  return [
+   {t:'Prophase',d:'Condensation de la chromatine : les chromosomes deviennent visibles.',cnt:X+' chromosomes à 2 chromatides · '+(2*X)+' molécules d’ADN',h:setOf(n,all,'c2')},
+   {t:'Métaphase',d:'Chromosomes à 2 chromatides alignés au plan équatorial.',cnt:X+' chromosomes à 2 chromatides · '+(2*X)+' molécules d’ADN',h:setOf(n,all,'c2')},
+   {t:'Anaphase',d:'Les chromatides sœurs se séparent et migrent vers les pôles : chromosomes condensés à 1 chromatide.',cnt:'Par pôle : '+X+' chromosomes à 1 chromatide · '+X+' molécules d’ADN',h:setOf(n,all,'c1'),sub:'Un pôle'},
+   {t:'Télophase',d:'Décondensation : le matériel génétique redevient de la chromatine, deux noyaux se forment.',cnt:'Par cellule : '+X+' molécules d’ADN, chromosomes non visibles',h:setOf(n,all,'h1'),sub:'Une cellule fille'}
+  ];
+}
+function stagesMei(n,X,c){
+  var P1=function(i){return c.orient[i]?'a':'b'}, both=function(){return 'ab'}, pole2=function(i){return c.orient[i]?'a':'b'};
+  return [
+   {t:'Prophase I',d:'Condensation ; les homologues s’apparient.',cnt:X+' chromosomes à 2 chromatides · '+n+' paire'+(n>1?'s':'')+' · '+(2*X)+' molécules d’ADN',h:setOf(n,both,'c2')},
+   {t:'Métaphase I',d:'Les paires d’homologues s’alignent de part et d’autre du plan équatorial.',cnt:X+' chromosomes à 2 chromatides · '+(2*X)+' molécules d’ADN',h:setOf(n,both,'c2')},
+   {t:'Anaphase I',d:'Les chromosomes homologues se séparent, chacun garde ses 2 chromatides.',cnt:'Par pôle : '+n+' chromosomes à 2 chromatides · '+(2*n)+' molécules d’ADN',h:setOf(n,P1,'c2'),sub:'Un pôle'},
+   {t:'Télophase I',d:'Deux cellules à n chromosomes à 2 chromatides (pas de nouvelle réplication ensuite).',cnt:'Par cellule : '+n+' chromosomes à 2 chromatides · '+(2*n)+' molécules d’ADN',h:setOf(n,P1,'c2'),sub:'Une cellule'},
+   {t:'Prophase II',d:'Les chromosomes à 2 chromatides sont condensés dans chaque cellule.',cnt:n+' chromosomes à 2 chromatides · '+(2*n)+' molécules d’ADN',h:setOf(n,P1,'c2'),sub:'Une cellule'},
+   {t:'Métaphase II',d:'Chromosomes à 2 chromatides alignés au plan équatorial.',cnt:n+' chromosomes à 2 chromatides · '+(2*n)+' molécules d’ADN',h:setOf(n,P1,'c2'),sub:'Une cellule'},
+   {t:'Anaphase II',d:'Les chromatides sœurs se séparent : chromosomes condensés à 1 chromatide.',cnt:'Par pôle : '+n+' chromosomes à 1 chromatide · '+n+' molécules d’ADN',h:setOf(n,P1,'c1'),sub:'Un pôle'},
+   {t:'Télophase II',d:'Décondensation : chromatine, quatre cellules.',cnt:'Par cellule : '+n+' molécules d’ADN, chromosomes non visibles',h:setOf(n,P1,'h1'),sub:'Une cellule fille'}
+  ];
+}
+
+function corrigeHTML(){
+  var c=st.cell,n=c.n,X=c.n2,id=st.ex,h='',i;
+  h+='<h3>Corrigé · cellule mère 2n = '+X+'</h3>';
+  /* réplication semi-conservative : G1, S, G2 sur une ligne */
+  var s1=c.seq,s2=compSeq(s1),k=Math.ceil(s1.length/2);
+  var part=function(s){return s.map(function(x,i){return i<k?x:null})};
+  h+='<h3 style="margin-top:6px;font-size:1.15rem">Réplication semi-conservative du fragment</h3><div class="repl">';
+  h+='<figure>'+molHTML(s1,'old',s2,'old')+'<figcaption><b>G1</b> · une molécule, deux brins anciens</figcaption></figure><span class="arr" aria-hidden="true">→</span>';
+  h+='<figure>'+molHTML(s1,'old',part(s2),'new')+'<div class="gap"></div>'+molHTML(part(s1),'new',s2,'old')+'<figcaption><b>S</b> · les brins s’ouvrent, des nucléotides libres s’associent à chaque brin ancien</figcaption></figure><span class="arr" aria-hidden="true">→</span>';
+  h+='<figure><div class="pair">'+molHTML(s1,'old',s2,'new')+molHTML(s1,'new',s2,'old')+'</div><figcaption><b>G2</b> · deux molécules identiques, chacune avec un brin ancien et un brin néosynthétisé</figcaption></figure>';
+  h+='</div><p class="legend">Fond gris : brin ancien. Fond bleu : brin néosynthétisé, complémentaire du brin ancien (A avec T, C avec G). Case vide : nucléotide pas encore associé.</p>';
+  /* aspect en interphase */
+  h+='<h3 style="margin-top:16px;font-size:1.15rem">Interphase : chromatine décondensée</h3><div class="states">';
+  h+=cellBox('Phase G1',X+' molécules d’ADN · '+n+' paire'+(n>1?'s':'')+' d’homologues, chromosomes non visibles',setOf(n,function(){return 'ab'},'h1'));
+  h+=cellBox('Après la phase S',(2*X)+' molécules d’ADN : chaque molécule est répliquée, les deux copies restent associées',setOf(n,function(){return 'ab'},'h2'));
+  h+='</div>';
+  if(id==='inter'){h+='<p class="legend">L’exercice s’arrête à l’interphase : pas de cellules filles.</p>'}
+  var part2=function(kind){
+    var S=(kind==='mit')?stagesMit(n,X,c):stagesMei(n,X,c),o='';
+    o+='<h3 style="margin-top:16px;font-size:1.15rem">Succession des étapes · '+(kind==='mit'?'mitose':'méiose')+'</h3><div class="states">';
+    S.forEach(function(s,k){o+=cellBox((k+1)+' · '+s.t,s.cnt,s.h,s.d)});
+    o+='</div>';
+    o+='<h3 style="margin-top:16px;font-size:1.15rem">Résultat · '+(kind==='mit'?'2 cellules filles':'4 cellules filles')+'</h3><div class="states">';
+    if(kind==='mit'){
+      for(i=1;i<=2;i++)o+=cellBox('Cellule fille '+i,X+' molécules d’ADN · '+n+' paire'+(n>1?'s':'')+' · identique à la cellule mère',setOf(n,function(){return 'ab'},'h1'));
+    }else{
+      for(i=0;i<4;i++){var first=(i<2);o+=cellBox('Cellule fille '+(i+1),n+' molécules d’ADN · 0 paire · un homologue par paire',setOf(n,function(k2){return (c.orient[k2]===first)?'a':'b'},'h1'))}
+    }
+    o+='</div>';
+    if(kind==='mit')o+='<p class="legend">Les deux cellules filles sont génétiquement identiques entre elles et à la cellule mère (hors mutation).</p>';
+    else o+='<p class="legend">Chaque cellule fille reçoit un seul homologue de chaque paire. Les cellules 1 et 2 sont identiques, de même que 3 et 4 (crossing-over non représenté). Le tirage de chaque paire est indépendant : avec '+n+' paire'+(n>1?'s':'')+', '+Math.pow(2,n)+' combinaisons possibles.</p>';
+    return o;
+  };
+  if(id==='full')h+='<div class="duo"><div>'+part2('mit')+'</div><div>'+part2('mei')+'</div></div>';
+  else if(id==='mit')h+=part2('mit');
+  else if(id==='mei')h+=part2('mei');
+  h+='<p class="legend">Un trait = une molécule d’ADN. Barres : chromosomes condensés (visibles de la prophase à l’anaphase). Traits ondulés : chromatine décondensée. Une couleur par paire d’homologues ; trait plein = un homologue (a), vide ou pointillé = l’autre (b). Code propre à cet outil, non imposé aux élèves.</p>';
+  return h;
+}
+
+/* ---------- Page S'entraîner : rendu ---------- */
+function chips(el,list,cur,fn,fmt){
+  el.innerHTML='';
+  list.forEach(function(v){
+    var b=document.createElement('button');b.className='chip';b.type='button';b.textContent=fmt?fmt(v):v;
+    b.setAttribute('aria-pressed',String(v===cur));b.onclick=function(){fn(v)};el.appendChild(b);
+  });
+}
+function renderSettings(){
+  chips($('#o-dur'),DUR,st.dur,function(v){st.dur=v;resetE()},function(v){return v+' min'});
+  chips($('#o-ex'),EXS.map(function(e){return e.id}),st.ex,function(v){st.ex=v;if(v==='full')st.dur=25;resetE()},function(v){return EXS.filter(function(e){return e.id===v})[0].label});
+  chips($('#o-n2'),N2OPT,st.n2opt,function(v){st.n2opt=v;drawCell();resetE()},function(v){return v==='Aléatoire'?v:'2n = '+v});
+}
+function renderE(){
+  var steps=stepList(),total=st.dur*60,el=Math.min(etimer.el(),total),rem=total-el;
+  var idx=steps.length;for(var i=0;i<steps.length;i++){if(el<steps[i].start+steps[i].d){idx=i;break}}
+  $('#e-n2').textContent='2n = '+st.cell.n2;
+  $('#e-time').textContent=mmss(rem);$('#e-time').className='time'+(rem<=0?' late':'');
+  var h='',b='';
+  steps.forEach(function(s,i){
+    var cls=i<idx?'done':(i===idx?'cur':'');
+    h+='<li class="'+cls+'"><span class="k">'+(i+1)+'</span><span>'+s.name+'</span><span class="d">'+mmss(s.d)+'</span></li>';
+    var w=i<idx?100:(i===idx?((el-s.start)/s.d*100):0);
+    b+='<div class="seg '+cls+'" style="flex:'+s.d+'"><i'+(i===idx?' style="width:'+w+'%"':'')+'></i></div>';
+  });
+  $('#e-steps').innerHTML=h;$('#e-bar').innerHTML=b;
+  if(idx>=steps.length){
+    $('#e-seq').textContent='Temps écoulé';$('#e-sub').textContent='Pour comparer avec le corrigé, saisis le code.';$('#e-q').textContent='';
+    if(!eEnded&&(etimer.run||el>0)){eEnded=true;if(!st.unlocked)st.ask=true;etimer.pause();beep($('#e-snd').checked,523,.8)}
+  }else if(etimer.run||el>0){
+    $('#e-seq').textContent=(idx+1)+' · '+steps[idx].name;
+    $('#e-sub').textContent='Il reste '+mmss(steps[idx].start+steps[idx].d-el)+' sur cette étape.';
+    $('#e-q').textContent=prompt(steps[idx].name);
+  }else{
+    $('#e-seq').textContent='Prêt à démarrer';$('#e-sub').textContent=st.dur+' minutes, '+steps.length+' étapes.';$('#e-q').textContent='';
+  }
+  if(idx!==eIdx){if(eIdx!==-1&&idx<steps.length)beep($('#e-snd').checked,880,.35);eIdx=idx}
+  $('#e-go').textContent=etimer.run?'Pause':(el>0&&el<total?'Reprendre':'Démarrer');
+  $('#e-frag').innerHTML=fragHTML();
+  $('#e-lock').hidden=!(st.ask&&!st.unlocked);
+  var box=$('#e-corr');box.hidden=!(st.corr&&st.unlocked);
+  if(st.corr&&st.unlocked&&box.getAttribute('data-k')!==cellKey()){box.innerHTML=corrigeHTML();box.setAttribute('data-k',cellKey())}
+  $('#e-show').textContent=(st.corr&&st.unlocked)?'Masquer le corrigé':'Afficher le corrigé';
+}
+function cellKey(){return st.ex+'|'+st.cell.n2+'|'+st.cell.orient.join('')+'|'+st.cell.seq.join('')}
+function resetE(){etimer.reset();eIdx=-1;eEnded=false;st.corr=false;st.ask=false;st.unlocked=false;$('#e-code').value='';$('#e-err').textContent='';renderSettings();renderE()}
+$('#e-go').onclick=function(){
+  if(etimer.run)etimer.pause();else{if(etimer.el()>=st.dur*60){resetE()}etimer.start();beep($('#e-snd').checked,660,.2)}
+  renderE();
+};
+$('#e-reset').onclick=resetE;
+$('#e-new').onclick=function(){drawCell();resetE()};
+$('#e-show').onclick=function(){
+  if(st.unlocked){st.corr=!st.corr}else{st.ask=!st.ask;if(st.ask)setTimeout(function(){$('#e-code').focus()},50)}
+  renderE();
+};
+var CODES={
+ inter:['G1SG2'],
+ mit:['PMAT','PROPHASEMETAPHASEANAPHASETELOPHASE'],
+ mei:['PIMIAITIPIIMIIAIITII','PROPHASEIMETAPHASEIANAPHASEITELOPHASEIPROPHASEIIMETAPHASEIIANAPHASEIITELOPHASEII']
+};
+CODES.full=[CODES.mit[0]+CODES.mei[0],CODES.mit[1]+CODES.mei[1]];
+function norm(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function tryCode(){
+  var v=norm($('#e-code').value);
+  if(CODES[st.ex].indexOf(v)>=0){st.unlocked=true;st.corr=true;st.ask=false;$('#e-err').textContent=''}
+  else{$('#e-err').textContent='Code incorrect : revois la succession des étapes.'}
+  renderE();
+}
+$('#e-ok').onclick=tryCode;
+$('#e-code').onkeydown=function(e){if(e.key==='Enter')tryCode()};
+
+/* ---------- QR code et démarrage ---------- */
+$('#qr-box').innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 31 31" role="img" aria-label="QR code vers les coups de pouce de la séance 4" class="segno"><path fill="#fff" d="M0 0h31v31h-31z"/><path class="qrline" stroke="#2c2822" d="M1 1.5h7m1 0h1m3 0h1m1 0h1m1 0h4m2 0h7m-29 1h1m5 0h1m1 0h4m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h2m2 0h2m7 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m2 0h2m4 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m5 0h1m3 0h1m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m2 0h3m1 0h2m4 0h2m1 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-21 1h3m1 0h1m1 0h2m1 0h2m-19 1h1m1 0h2m1 0h3m1 0h2m2 0h1m3 0h4m1 0h1m2 0h1m1 0h2m-26 1h1m1 0h1m1 0h1m2 0h3m3 0h5m1 0h3m3 0h1m-29 1h1m3 0h3m2 0h1m4 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h2m-28 1h5m2 0h3m3 0h1m1 0h1m2 0h2m1 0h2m1 0h1m3 0h1m-28 1h1m2 0h1m1 0h1m2 0h3m4 0h4m3 0h1m1 0h2m-27 1h3m1 0h2m2 0h1m1 0h1m2 0h3m3 0h1m2 0h1m3 0h3m-26 1h6m5 0h1m2 0h3m1 0h1m4 0h3m-29 1h1m2 0h1m3 0h1m4 0h2m2 0h1m3 0h1m1 0h3m2 0h1m-28 1h1m1 0h1m3 0h2m1 0h2m1 0h1m2 0h1m1 0h2m2 0h1m2 0h2m1 0h1m-27 1h1m1 0h3m5 0h1m1 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h3m-28 1h1m3 0h1m1 0h1m1 0h1m1 0h1m4 0h4m1 0h1m1 0h3m1 0h1m-25 1h1m2 0h1m1 0h1m1 0h1m1 0h1m4 0h3m1 0h1m1 0h2m2 0h1m-26 1h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m1 0h7m-19 1h1m1 0h2m1 0h4m3 0h1m3 0h5m-29 1h7m1 0h1m1 0h2m1 0h1m4 0h3m1 0h1m1 0h2m1 0h1m-28 1h1m5 0h1m1 0h1m2 0h1m8 0h1m3 0h2m-26 1h1m1 0h3m1 0h1m3 0h2m2 0h2m4 0h5m1 0h1m-27 1h1m1 0h3m1 0h1m1 0h1m4 0h2m1 0h4m3 0h3m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h3m3 0h1m1 0h1m4 0h1m2 0h1m1 0h1m-29 1h1m5 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m-28 1h7m1 0h1m5 0h2m1 0h4m1 0h1m1 0h1m2 0h1"/></svg>';
+drawCell();renderSettings();renderE();prodRender();
+setInterval(function(){
+  if(!$('#p-prod').hidden&&ptimer.run)prodRender();
+  if(!$('#p-ent').hidden&&etimer.run)renderE();
+},250);
+</script>
+</body>
+</html>
