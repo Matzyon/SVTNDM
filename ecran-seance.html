@@ -192,9 +192,9 @@ tr.done td:first-child{background:var(--sauge)}
 .legend{font-size:.9rem;color:var(--taupe);margin:12px 0 0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Pied de page discret */
-.credits{margin:6px 0 0;padding-top:5px;border-top:1px solid var(--cream);font-size:.68rem;gap:2px 20px;opacity:.85}
-.wrap{padding-bottom:12px}
+/* Pied de page discret : collé au bas de l'écran */
+.credits{position:fixed;left:0;right:0;bottom:0;margin:0;padding:3px 28px;border:0;background:var(--parch);font-size:.62rem;gap:0 16px;opacity:.75;z-index:5}
+.wrap{padding-bottom:28px}
 </style>
 </head>
 <body>
@@ -306,7 +306,7 @@ tr.done td:first-child{background:var(--sauge)}
 </div>
 </main>
 <footer class="credits">
-  <span>Conception pédagogique : Julien Mattard, professeur de SVT, Notre-Dame des Missions</span>
+  <span>Conception pédagogique : Julien Mattard, SVT, Notre-Dame des Missions</span>
   <span>Réalisation : Claude (Anthropic)</span>
 </footer>
 </div>
